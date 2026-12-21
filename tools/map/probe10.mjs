@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs';
+const M = JSON.parse(readFileSync('C:/Users/akash/EchoClient-26.3/tools/map/members-26.3.json', 'utf8'));
+const H = JSON.parse(readFileSync('C:/Users/akash/EchoClient-26.3/tools/map/hierarchy.json', 'utf8'));
+const keys = Object.keys(M);
+const p = (fq, pat, l) => {
+  const c = M[fq];
+  console.log('==', l || fq);
+  if (!c) { console.log('  MISSING'); return; }
+  const re = new RegExp(pat);
+  for (const x of c.methods) if (re.test(x[0])) console.log('  ' + x[0] + '(' + x[1] + ') -> ' + x[2]);
+  for (const f of c.fields) if (re.test(f[0])) console.log('  FIELD ' + f[0] + ' : ' + f[1]);
+};
+const HL = 'net.minecraft.core.HolderLookup$RegistryLookup';
+p(HL, 'get\\(|Optional|lookup', 'RegistryLookup');
+p('net.minecraft.client.renderer.RenderBuffers', 'bufferSource|outline|BufferSource', 'RenderBuffers');
+p('net.minecraft.world.scores.Scoreboard', 'Team|team', 'Scoreboard');
+p('net.minecraft.world.phys.Vec3', '^get', 'Vec3 get*');
+p('net.minecraft.client.gui.Gui', 'chat|Chat', 'Gui chat');
+p('net.minecraft.world.entity.LivingEntity', 'Range|range', 'LivingEntity range');
+p('net.minecraft.world.entity.projectile.FireworkRocketEntity', 'Stack|stack', 'FireworkRocket');
+p('com.mojang.blaze3d.platform.InputConstants', 'Translation|fromTranslation', 'InputConstants');
+p('net.minecraft.client.renderer.ShaderManager', 'PostEffect|loadPost|PostChain', 'ShaderManager');
+p('net.minecraft.client.renderer.PostChain', 'process|addToFrame|render', 'PostChain');
+p('net.minecraft.client.renderer.GameRenderer', 'Lighting|Submit|Feature|lighting|submit', 'GameRenderer');
+p('net.minecraft.network.chat.FormattedText', 'styled|Styled', 'FormattedText');
+p('net.minecraft.network.chat.FormattedCharSequence', 'styled|Visited', 'FormattedCharSequence');
+p('com.mojang.blaze3d.pipeline.RenderTarget', 'blit|Blit|draw', 'RenderTarget');
+p('com.mojang.blaze3d.systems.RenderSystem', 'ModelView|modelView|Matrix', 'RenderSystem matrix');
+p('net.minecraft.network.protocol.game.ClientboundMoveEntityPacket', 'Xa|delta|dX|getX', 'MoveEntityPacket');
+p('net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket', 'values|position|Values', 'PositionSyncPacket');
+p('net.minecraft.client.multiplayer.ClientLevel', 'Features|enabledFeatures|featureFlags', 'ClientLevel features');
+p('net.minecraft.core.BlockPos', 'findClosest|Closest', 'BlockPos findClosest');
+p('net.minecraft.world.level.Level', 'MinY|BottomY|getMinBuildHeight|bottom', 'Level minY');
+p('net.minecraft.client.Minecraft', 'uuid|Uuid|UUID', 'Minecraft uuid');
+console.log('Lighting classes:', keys.filter(k => /Lighting/.test(k)));
+console.log('ITEMS_3D holders:', keys.filter(k => { const c = M[k]; return c && (c.fields.some(f => f[0] === 'ITEMS_3D') || c.methods.some(x => x[0] === 'ITEMS_3D')); }).slice(0, 5));

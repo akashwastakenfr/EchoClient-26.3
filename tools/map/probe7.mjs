@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+const M = JSON.parse(readFileSync('C:/Users/akash/EchoClient-26.3/tools/map/members-26.3.json', 'utf8'));
+const AX = 'net.minecraft.core.Direction$Axis';
+console.log('Axis fields:', M[AX]?.fields.map(f => f[0] + ':' + f[1]).join(', '));
+console.log('Axis methods:', M[AX]?.methods.map(x => x[0] + '(' + x[1] + ')').join(' | '));
+console.log('Plane classes:', Object.keys(M).filter(k => /Plane/.test(k)).slice(0, 8).join(' | '));
+console.log('Options Gui-ish:', M['net.minecraft.client.Options']?.fields.filter(f => /ui|Gui/.test(f[0])));
+console.log('SwingSource:', M['net.minecraft.world.InteractionResult$SwingSource']?.fields.map(f => f[0] + ':' + f[1]));
+console.log('Registry getResourceKey:', M['net.minecraft.core.Registry']?.methods.filter(x => x[0] === 'getResourceKey'));
+console.log('Level getY-ish:', M['net.minecraft.world.level.Level']?.methods.filter(x => /Heightmap|getTop|rawY/i.test(x[0])).slice(0, 10));
+console.log('Heightmap classes:', Object.keys(M).filter(k => /Heightmap/.test(k)));
+console.log('Vec3 getXa?:', M['net.minecraft.world.phys.Vec3']?.methods.filter(x => /Xa|Ya|Za|delta/.test(x[0])));

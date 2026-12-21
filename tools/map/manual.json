@@ -1,0 +1,314 @@
+{
+  "_comment": "Hand-curated 1.21.11(yarn-name in source) -> 26.3 member renames, sig-verified against the 26.3 jar via javap. Keys are 1.21.11-mojmap owner FQCNs. Method keys: 'name(paramsSimpleNames)'. Field keys bare.",
+  "members": {
+    "com.mojang.blaze3d.vertex.PoseStack": {
+      "m": {
+        "multiply(Quaternionf)": "rotate",
+        "multiply(Quaternionf,float,float,float)": "rotateAround",
+        "multiplyPositionMatrix(Matrix4f)": "mulPose"
+      }
+    },
+    "com.mojang.blaze3d.vertex.PoseStack$Pose": {
+      "m": {
+        "getPositionMatrix()": "pose",
+        "getPositionNormal()": "normal"
+      }
+    },
+    "net.minecraft.world.level.Level": {
+      "m": {
+        "raycast(ClipContext)": "clip",
+        "getOtherEntities(Entity,AABB)": "getEntities",
+        "getOtherEntities(Entity,AABB,Predicate)": "getEntities",
+        "getEntitiesByClass(Class,AABB,Predicate)": "getEntitiesOfClass",
+        "getEntitiesByClass(Class,AABB)": "getEntitiesOfClass",
+        "isSpaceEmpty(Entity,AABB)": "noCollision",
+        "isSpaceEmpty(Player,AABB)": "noCollision",
+        "isSpaceEmpty(Entity)": "noCollision",
+        "getRegistryManager()": "registryAccess",
+        "getBlockEntity(BlockPos)": "getBlockEntity",
+        "getOtherEntities": "getEntities",
+        "getTopY(Types,int,int)": "getHeight",
+        "getTopY(Heightmap.Types,int,int)": "getHeight",
+        "getTopY": "getHeight"
+      }
+    },
+    "net.minecraft.client.multiplayer.ClientLevel": {
+      "m": {
+        "getPlayers()": "players",
+        "getEntitiesByClass(Class,AABB,Predicate)": "getEntitiesOfClass",
+        "getNonSpectatingEntities(Class,AABB)": "getEntitiesOfClass",
+        "getOtherEntities(Entity,AABB)": "getEntities",
+        "isSpaceEmpty(Player,AABB)": "noCollision",
+        "isSpaceEmpty(Entity,AABB)": "noCollision",
+        "raycast(ClipContext)": "clip",
+        "getRegistryManager()": "registryAccess",
+        "getOtherEntities": "getEntities",
+        "getEntitiesByClass": "getEntitiesOfClass",
+        "getBottomY()": "getMinY",
+        "getNonSpectatingEntities": "getEntitiesOfClass",
+        "canPlace(BlockState,BlockPos,CollisionContext)": "canPlace",
+        "canPlace": "canPlace",
+        "getEnabledFeatures": "enabledFeatures"
+      }
+    },
+    "net.minecraft.world.entity.Entity": {
+      "m": {
+        "getEntityPos()": "position",
+        "getUuid()": "getUUID",
+        "getEntityWorld()": "level",
+        "getBlockPos()": "blockPosition",
+        "setVelocity(double,double,double)": "setDeltaMovement",
+        "setVelocity(Vec3)": "setDeltaMovement",
+        "getVelocity()": "getDeltaMovement",
+        "isOnGround()": "onGround",
+        "isTouchingWater()": "isInWater",
+        "isInWater()": "isInWater",
+        "getEyePos()": "getEyePosition",
+        "streamSelfAndPassengers()": "getSelfAndPassengers"
+      }
+    },
+    "net.minecraft.world.phys.Vec3": {
+      "m": {
+        "ofCenter(BlockPos)": "atCenterOf",
+        "ofCenter(Vec3i)": "atCenterOf",
+        "ofCenter(Position)": "atCenterOf",
+        "ofBottomCenter(BlockPos)": "atBottomCenterOf",
+        "ofBottomCenter(Vec3i)": "atBottomCenterOf",
+        "squaredDistanceTo(Vec3)": "distanceToSqr",
+        "squaredDistanceTo(double,double,double)": "distanceToSqr",
+        "getX()": "x",
+        "getY()": "y",
+        "getZ()": "z",
+        "lengthSquared()": "lengthSqr",
+        "horizontalLengthSquared()": "horizontalDistanceSqr",
+        "ofCenter": "atCenterOf"
+      }
+    },
+    "net.minecraft.client.Camera": {
+      "m": {
+        "getCameraPos()": "position",
+        "getBlockPos()": "blockPosition"
+      }
+    },
+    "net.minecraft.world.item.ItemCooldowns": {
+      "m": {
+        "isCoolingDown(ItemStack)": "isOnCooldown"
+      }
+    },
+    "net.minecraft.client.multiplayer.MultiPlayerGameMode": {
+      "m": {
+        "clickSlot(int,int,int,ContainerInput,Player)": "handleContainerInput",
+        "handleInventoryMouseClick": "handleContainerInput"
+      }
+    },
+    "net.minecraft.world.entity.player.Player": {
+      "m": {
+        "entityAttackRange()": "entityInteractionRange",
+        "getNameForScoreboard()": "getScoreboardName",
+        "entityAttackRange": "entityInteractionRange"
+      }
+    },
+    "net.minecraft.world.level.block.state.BlockState": {
+      "m": {
+        "get(IntegerProperty)": "getValue",
+        "get(BooleanProperty)": "getValue",
+        "get(EnumProperty)": "getValue",
+        "get(Property)": "getValue",
+        "getInt(IntegerProperty)": "getValue"
+      }
+    },
+    "net.minecraft.client.gui.screens.inventory.InventoryScreen": {
+      "m": {
+        "getScreenHandler()": "getMenu"
+      }
+    },
+    "com.mojang.blaze3d.platform.InputConstants$Key": {
+      "m": {
+        "getCode()": "getValue",
+        "getCategory()": "getType"
+      }
+    },
+    "net.minecraft.network.protocol.game.VecDeltaCodec": {
+      "m": {
+        "getPos()": "getBase"
+      }
+    },
+    "net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket": {
+      "m": {
+        "getId()": "id",
+        "getMovement()": "movement"
+      }
+    },
+    "net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket": {
+      "m": {
+        "getEntityIds()": "entityIds"
+      }
+    },
+    "net.minecraft.client.input.KeyEvent": {
+      "m": {
+        "scancode()": "shortcutKey"
+      }
+    },
+    "net.minecraft.resources.ResourceLocation": {
+      "m": {
+        "of(String,String)": "fromNamespaceAndPath",
+        "of(String)": "parse",
+        "ofVanilla(String)": "withDefaultNamespace",
+        "ofVanilla()": "withDefaultNamespace"
+      }
+    },
+    "net.minecraft.world.level.ClipContext": {
+      "f": {
+        "ShapeType": "Block",
+        "FluidHandling": "Fluid"
+      }
+    },
+    "net.minecraft.core.Direction": {
+      "f": {
+        "Type": "Axis"
+      }
+    },
+    "net.minecraft.world.level.LevelAccess": {
+      "m": {}
+    },
+    "net.minecraft.world.phys.AABB": {
+      "m": {
+        "expand(float)": "inflate",
+        "expand(double)": "inflate",
+        "expand(Vec3)": "expandTowards"
+      }
+    },
+    "net.minecraft.world.entity.projectile.ProjectileUtil": {
+      "m": {
+        "getEntityCollision": "getEntityHitResult"
+      }
+    },
+    "net.minecraft.world.level.block.BaseFireBlock": {
+      "m": {
+        "canPlaceAt(ClientLevel,BlockPos,Direction)": "canBePlacedAt"
+      }
+    },
+    "com.mojang.blaze3d.platform.InputConstants$Type": {
+      "f": {
+        "KEYSYM": "KEYBOARD"
+      }
+    },
+    "net.minecraft.world.effect.MobEffect": {
+      "m": {
+        "isInstantenous()": "isInstantaneous"
+      }
+    },
+    "net.minecraft.client.multiplayer.ClientPacketListener": {
+      "m": {
+        "getPlayerListEntry(UUID)": "getPlayerInfo",
+        "getPlayerListEntry()": "getPlayerInfo"
+      }
+    },
+    "net.minecraft.world.InteractionResult$SwingSource": {
+      "f": {
+        "CLIENT": "PREDICTED",
+        "SERVER": "SERVER_ONLY"
+      }
+    },
+    "net.minecraft.client.Minecraft": {
+      "m": {
+        "uuidEquals(UUID)": "isLocalPlayer",
+        "send": "execute"
+      }
+    },
+    "net.minecraft.world.scores.Scoreboard": {
+      "m": {
+        "getTeam(String)": "getPlayersTeam",
+        "getTeam": "getPlayersTeam"
+      }
+    },
+    "com.mojang.blaze3d.platform.InputConstants": {
+      "m": {
+        "fromTranslationKey(String)": "getKey"
+      }
+    },
+    "net.minecraft.client.renderer.PostChain": {
+      "m": {
+        "render": "process"
+      }
+    },
+    "net.minecraft.client.renderer.ShaderManager": {
+      "m": {
+        "loadPostEffect": "getPostChain"
+      }
+    },
+    "net.minecraft.world.entity.projectile.FireworkRocketEntity": {
+      "m": {
+        "getStack": "getItem"
+      }
+    },
+    "net.minecraft.world.item.component.KineticWeapon$Condition": {
+      "m": {
+        "isSatisfied": "test"
+      }
+    },
+    "net.minecraft.network.chat.FormattedText": {
+      "m": {
+        "styled(String,Style)": "of",
+        "styled": "of"
+      }
+    },
+    "net.minecraft.util.FormattedCharSequence": {
+      "m": {
+        "styledForwardsVisitedString(String,Style)": "forward",
+        "styledForwardsVisitedString": "forward"
+      }
+    },
+    "net.minecraft.world.item.component.ResolvableProfile": {
+      "m": {
+        "ofDynamic(String)": "createUnresolved",
+        "ofDynamic": "createUnresolved"
+      }
+    },
+    "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen": {
+      "m": {
+        "getScreenHandler": "getMenu"
+      }
+    },
+    "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen": {
+      "m": {
+        "getScreenHandler": "getMenu"
+      }
+    },
+    "net.minecraft.core.BlockPos": {
+      "m": {
+        "getSquaredDistance(Vec3)": "distToCenterSqr",
+        "getSquaredDistance(Position)": "distToCenterSqr",
+        "getSquaredDistance(Vec3i)": "distSqr",
+        "getSquaredDistance(BlockPos)": "distSqr"
+      }
+    },
+    "net.minecraft.world.attribute.EnvironmentAttributes": {
+      "f": {
+        "RESPAWN_ANCHOR_WORKS_GAMEPLAY": "RESPAWN_ANCHOR_WORKS"
+      }
+    },
+    "net.minecraft.world.attribute.EnvironmentAttributeReader": {
+      "m": {
+        "getAttributeValue": "getValue"
+      }
+    },
+    "net.minecraft.world.level.levelgen.EnvironmentAttributes": {
+      "f": {
+        "RESPAWN_ANCHOR_WORKS_GAMEPLAY": "RESPAWN_ANCHOR_WORKS"
+      }
+    },
+    "net.minecraft.network.protocol.game.ServerboundUseItemPacket": {
+      "m": {
+        "getYRot": "yRot",
+        "getXRot": "xRot",
+        "getHand": "hand"
+      }
+    }
+  },
+  "classes": {
+    "net.minecraft.resources.ResourceLocation": "net.minecraft.resources.Identifier",
+    "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
+    "com.mojang.blaze3d.textures.TextureFormat": "com.mojang.renderpearl.api.textures.TextureFormat"
+  }
+}

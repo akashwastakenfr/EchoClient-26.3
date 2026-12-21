@@ -1,0 +1,244 @@
+package dev.dov.hack.echo.client.modules.impl.combat;
+
+import dev.dov.hack.echo.client.init.CatalogText;
+import dev.dov.hack.echo.client.event.EventPriority;
+import dev.dov.hack.echo.client.event.Subscribe;
+import dev.dov.hack.echo.client.event.input.PlayerInputEvent;
+import dev.dov.hack.echo.client.event.interaction.AttackAttemptEvent;
+import dev.dov.hack.echo.client.event.lifecycle.ClientTickEvent;
+import dev.dov.hack.echo.client.modules.Module;
+import dev.dov.hack.echo.client.handlers.SprintOverrideHandler;
+import dev.dov.hack.echo.client.settings.ChoiceSetting;
+import dev.dov.hack.echo.client.settings.FloatRangeSetting;
+import dev.dov.hack.echo.client.utils.simulation.PlayerPrediction;
+import dev.dov.hack.echo.client.utils.simulation.SimulatedPlayer;
+import dev.dov.hack.echo.client.utils.targeting.EntityRaycasts;
+import dev.dov.hack.echo.client.utils.targeting.TargetSelection;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.world.phys.Vec3;
+
+public class Criticals extends Module {
+    private static final CharSequence RELEASE = CatalogText.literal("Release");
+    private static final CharSequence DELAY = CatalogText.literal("Delay");
+    private static final CharSequence UNSPRINT = CatalogText.literal("Unsprint");
+    private static final CharSequence GROUND = CatalogText.literal("Ground");
+    private static final CharSequence VANILLA = CatalogText.literal("Vanilla");
+    private static ChoiceSetting mode;
+    private static ChoiceSetting resume;
+    private static FloatRangeSetting resumeDelay;
+    private boolean sprintSuppressed;
+    private int resumeTicks;
+
+    public Criticals() {
+        super(new dev.dov.hack.echo.client.modules.ModuleInfo(dev.dov.hack.echo.client.init.CatalogText.literal("Criticals"), dev.dov.hack.echo.client.init.CatalogText.literal("Ensures critical hits"), dev.dov.hack.echo.client.modules.ModuleCategory.COMBAT));
+    }
+
+    @Override
+    public void postInitialize() {
+        sprintSuppressed = false;
+        resumeTicks = -1;
+        mode.description(CatalogText.literal("Releases forward key to land criticals"));
+        resume.setVisibilityPredicate(ignored -> mode.isSelected(RELEASE));
+        resume.description(CatalogText.literal("When forward returns after the hit"));
+        resumeDelay.setVisibilityPredicate(ignored -> {
+            String[] controlState = SpearReach.readSharedControlState();
+            ChoiceSetting condition = mode;
+            CharSequence option = RELEASE;
+            if (controlState == null) {
+                if (!condition.isSelected(option)) return false;
+                condition = resume;
+                option = DELAY;
+            }
+            return condition.isSelected(option);
+        });
+        resumeDelay.tooltip("Timing");
+    }
+
+    @Override
+    public void onDisable() {
+        String[] controlState = SpearReach.readSharedControlState();
+        if (controlState == null) {
+            if (sprintSuppressed) {
+                SprintOverrideHandler.setSuppressSprint(false);
+                sprintSuppressed = false;
+            }
+            resumeTicks = -1;
+        }
+        super.onDisable();
+    }
+
+    @Override
+    public CharSequence getSuffix() { return mode.getValue(); }
+
+    private static boolean isCurrentAttackReady() {
+        String[] controlState = SpearReach.readSharedControlState();
+        try {
+            Class.forName(Minecraft.class.getName(), true, Minecraft.class.getClassLoader());
+        } catch (ClassNotFoundException failure) {
+            throw new IllegalStateException("Resolved class initialization failed", failure);
+        }
+        float difference = client.player.getAttackStrengthScale(0.5f) - 0.9f;
+        return controlState != null ? difference != 0.0f : difference > 0.0f;
+    }
+
+    private static boolean isNextAttackReady() {
+        String[] controlState = SpearReach.readSharedControlState();
+        try {
+            Class.forName(Minecraft.class.getName(), true, Minecraft.class.getClassLoader());
+        } catch (ClassNotFoundException failure) {
+            throw new IllegalStateException("Resolved class initialization failed", failure);
+        }
+        float difference = client.player.getAttackStrengthScale(1.5f) - 0.9f;
+        return controlState != null ? difference != 0.0f : difference > 0.0f;
+    }
+
+    private static boolean willRemainAirborneWhileFalling(PlayerInputEvent input) {
+        String[] controlState = SpearReach.readSharedControlState();
+        boolean onGround = client.player.onGround();
+        if (controlState != null) return onGround;
+        if (onGround) return false;
+        if (client.player.isFallFlying()) return false;
+        if (client.player.isInWater()) return false;
+        SimulatedPlayer simulation = PlayerPrediction.forWorld(client.level);
+        try {
+            simulation.copyFrom(client.player, client.player.getDeltaMovement(), client.player.getYRot(), client.player.getXRot(), PlayerInputEvent.movementMultiplier(input.forward, input.backward) * 0.98f, PlayerInputEvent.movementMultiplier(input.left, input.right) * 0.98f, false);
+            double initialY = simulation.getY();
+            simulation.tickPrediction();
+            if (simulation.onGround()) return false;
+            if (simulation.isInWater()) return false;
+            if (simulation.onClimbable()) return false;
+            if (simulation.getY() >= initialY) return false;
+            simulation.tickPrediction();
+            return !simulation.onGround();
+        } catch (Throwable predictionFailure) {
+            return false;
+        }
+    }
+
+    private static boolean hasTargetInReach() {
+        Vec3 eyePosition = client.player.getEyePosition();
+        String[] controlState = SpearReach.readSharedControlState();
+        double range = client.player.entityInteractionRange();
+        for (Entity entity : client.level.getEntities()) {
+            if (controlState == null) {
+                if (entity == client.player) continue;
+                if (!(entity instanceof LivingEntity)) continue;
+            }
+            LivingEntity target = (LivingEntity) entity;
+            if (controlState == null && !TargetSelection.isValidTarget(target)) continue;
+            double difference = target.getBoundingBox().distanceToSqr(eyePosition) - range * range;
+            if (controlState != null) return difference != 0.0;
+            if (difference <= 0.0) return true;
+        }
+        return false;
+    }
+
+    @Subscribe
+    private void onClientTick(ClientTickEvent event) {
+        String[] controlState = SpearReach.readSharedControlState();
+        if (controlState == null) {
+            if (isOutsideWorld()) return;
+            if (resumeTicks > 0) --resumeTicks;
+            if (mode.isSelected(UNSPRINT)) return;
+            if (!sprintSuppressed) return;
+        } else if (resumeTicks == 0) {
+            return;
+        }
+        SprintOverrideHandler.setSuppressSprint(false);
+        sprintSuppressed = false;
+    }
+
+    private void updateSprintSuppression(PlayerInputEvent input) {
+        String[] controlState = SpearReach.readSharedControlState();
+        boolean shouldSuppress = isNextAttackReady();
+        if (controlState == null) {
+            shouldSuppress = shouldSuppress && hasTargetInReach() && willRemainAirborneWhileFalling(input);
+            if (shouldSuppress) {
+                SprintOverrideHandler.setSuppressSprint(true);
+                sprintSuppressed = true;
+                return;
+            }
+            if (!sprintSuppressed) return;
+        } else if (!shouldSuppress) {
+            return;
+        }
+        SprintOverrideHandler.setSuppressSprint(false);
+        sprintSuppressed = false;
+    }
+
+    @Subscribe(priority = EventPriority.LOWEST)
+    private void onPlayerInput(PlayerInputEvent input) {
+        String[] controlState = SpearReach.readSharedControlState();
+        boolean outsideWorld = isOutsideWorld();
+        if (controlState != null) {
+            if (outsideWorld) {
+                updateSprintSuppression(input);
+                return;
+            }
+            if (mode.isSelected(RELEASE)) {
+                resumeTicks = -1;
+                return;
+            }
+            if (client.player.isInWater()) input.forward = false;
+            return;
+        }
+        if (outsideWorld) return;
+        if (mode.isSelected(UNSPRINT)) {
+            updateSprintSuppression(input);
+            return;
+        }
+        if (!mode.isSelected(RELEASE)) return;
+        if (client.player.onGround() || client.player.getDeltaMovement().y > 0.0
+                || client.player.isFallFlying() || client.player.isInWater()) {
+            resumeTicks = -1;
+            return;
+        }
+        if (resumeTicks == 0) return;
+        if (!isNextAttackReady()) return;
+        if (!hasTargetInReach()) return;
+        if (!willRemainAirborneWhileFalling(input)) return;
+        input.forward = false;
+    }
+
+    @Subscribe
+    public void onAttackAttempt(AttackAttemptEvent event) {
+        String[] controlState = SpearReach.readSharedControlState();
+        boolean outsideWorld = isOutsideWorld();
+        boolean sendPackets;
+        if (controlState != null) {
+            sendPackets = isCurrentAttackReady();
+        } else {
+            if (outsideWorld) return;
+            if (!(event.getTarget() instanceof LivingEntity)) return;
+            boolean critical = EntityRaycasts.isCriticalState();
+            if (isCurrentAttackReady() && critical && !resume.isSelected(GROUND)) {
+                resumeTicks = resume.isSelected(DELAY) ? Math.max(0, Math.round(resumeDelay.sampleGaussian())) : 0;
+            }
+            if (critical) return;
+            sendPackets = mode.isSelected(VANILLA);
+        }
+        if (sendPackets) {
+            client.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+                    client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), false, false));
+            client.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+                    client.player.getX(), client.player.getY() + 0.1, client.player.getZ(), false, false));
+        }
+    }
+
+    
+    public static void appendBootstrapSettings(Criticals Module) {
+        dev.dov.hack.echo.client.init.CatalogSettings.append(Module, Criticals.mode);
+        dev.dov.hack.echo.client.init.CatalogSettings.append(Module, Criticals.resume);
+        dev.dov.hack.echo.client.init.CatalogSettings.append(Module, Criticals.resumeDelay);
+    }
+
+    
+    public static void assignBootstrapSettings(Criticals Module, dev.dov.hack.echo.client.settings.ChoiceSetting preparedMode, dev.dov.hack.echo.client.settings.ChoiceSetting preparedResume, dev.dov.hack.echo.client.settings.FloatRangeSetting preparedResumeDelay) {
+        Criticals.mode = preparedMode;
+        Criticals.resume = preparedResume;
+        Criticals.resumeDelay = preparedResumeDelay;
+    }
+}

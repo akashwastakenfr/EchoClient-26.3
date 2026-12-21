@@ -1,0 +1,113 @@
+package dev.dov.hack.echo.client.render.texture;
+
+import dev.dov.hack.echo.client.EchoClient;
+import dev.dov.hack.echo.client.gfx.surface.Surface;
+import dev.dov.hack.echo.client.gfx.texture.Texture;
+import dev.dov.hack.echo.client.render.bridge.GlTextureBridge;
+
+import dev.dov.hack.echo.client.render.bridge.MinecraftRenderPass;
+import dev.dov.hack.echo.client.render.bridge.MinecraftRenderState;
+import dev.dov.hack.echo.client.gfx.device.RenderDevice;
+import dev.dov.hack.echo.client.gfx.texture.TextureView;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import dev.dov.hack.echo.client.render.bridge.MinecraftItemAtlasSurface;
+
+public class ItemTextureCache {
+    private static final int ATLAS_SIZE = 2048;
+    private final RenderDevice device;
+    private final Map<Object, Request> requests = new LinkedHashMap<>();
+    private final Map<Object, Entry> entries = new HashMap<>();
+    private final Map<Object, Integer> slots = new HashMap<>();
+    private final MinecraftItemAtlasSurface surface = new MinecraftItemAtlasSurface();
+    private int tileSize;
+    private TextureView atlasTexture;
+
+    public ItemTextureCache(RenderDevice device) {
+        this.device = device;
+    }
+
+    private record Request(ItemStack stack, LivingEntity entity, int seed) {
+    }
+
+    public record Entry(TextureView texture, float uLeft, float vTop, float uRight, float vBottom) {
+    }
+
+    private static TrackingItemStackRenderState createRenderState(ItemStack stack, LivingEntity entity, int seed) {
+        TrackingItemStackRenderState state = new TrackingItemStackRenderState();
+        Minecraft client = Minecraft.getInstance();
+        client.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, client.level, entity, seed);
+        return state;
+    }
+
+    public Entry request(ItemStack stack, LivingEntity entity, int seed) {
+        if (stack == null || stack.isEmpty() || Minecraft.getInstance().level == null || entity == null) {
+            return null;
+        }
+        List<?> key = List.copyOf((List<?>) createRenderState(stack, entity, seed).getModelIdentity());
+        requests.putIfAbsent(key, new Request(stack.copy(), entity, seed));
+        return entries.get(key);
+    }
+
+    public void clear() {
+        releaseAtlas();
+    }
+
+    public void flush() {
+        entries.clear();
+        if (requests.isEmpty()) {
+            return;
+        }
+        ensureAtlas();
+        int columns = ATLAS_SIZE / tileSize;
+        float uvSize = tileSize / (float) ATLAS_SIZE;
+        for (Map.Entry<Object, Request> queued : requests.entrySet()) {
+            Request request = queued.getValue();
+            TrackingItemStackRenderState state = createRenderState(request.stack(), request.entity(), request.seed());
+            Integer slot = slots.get(queued.getKey());
+            boolean newSlot = slot == null;
+            if (newSlot) {
+                if (slots.size() >= columns * columns) {
+                    continue;
+                }
+                slot = slots.size();
+                slots.put(queued.getKey(), slot);
+            }
+            if (newSlot || state.isAnimated()) {
+                surface.renderTile(state, slot % columns * tileSize, slot / columns * tileSize, tileSize, !newSlot);
+            }
+            float left = slot % columns * uvSize;
+            float top = 1.0F - slot / columns * uvSize;
+            entries.put(queued.getKey(), new Entry(atlasTexture, left, top, left + uvSize, top - uvSize));
+        }
+        requests.clear();
+    }
+
+    private void ensureAtlas() {
+        int requiredTileSize = 16 * Minecraft.getInstance().getWindow().getGuiScale();
+        if (atlasTexture != null && tileSize == requiredTileSize) {
+            return;
+        }
+        releaseAtlas();
+        tileSize = requiredTileSize;
+        surface.allocate();
+        atlasTexture = GlTextureBridge.importColor(device, surface.colorView());
+    }
+
+    private void releaseAtlas() {
+        if (!surface.hasColorTexture()) {
+            return;
+        }
+        surface.releaseTextures();
+        atlasTexture = null;
+        slots.clear();
+        entries.clear();
+    }
+}

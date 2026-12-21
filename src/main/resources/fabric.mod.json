@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "echo",
+  "version": "1.3.39",
+  "name": "EchoClient",
+  "description": "Echo client Sourced.",
+  "authors": [
+    "Lorex & Joy"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": [
+      "dev.dov.hack.echo.client.PreLaunch"
+    ],
+    "main": [
+      "dev.dov.hack.echo.client.init.Initializer"
+    ]
+  },
+  "mixins": [
+    "echo.mixins.json",
+    "echo-render.mixins.json"
+  ],
+  "depends": {
+    "minecraft": ">=26.3",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": ">=0.170.0+26.3",
+    "java": ">=25"
+  },
+  "icon": "EchoLogo.png"
+}

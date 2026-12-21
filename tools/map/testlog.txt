@@ -1,0 +1,6 @@
+C:\Users\akash\EchoClient-26.3\src\main\java\dev\dov\hack\echo\client\modules\impl\combat\AimAssist.java:138: error: cannot find symbol
+                .filter(entity -> eyes.squaredDistanceTo(entity.getEntityPos()) <= distanceSquared)
+                                                                ^
+  symbol:   method getEntityPos()
+  location: variable simulation of type SimulatedPlayer
+
