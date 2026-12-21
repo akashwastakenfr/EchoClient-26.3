@@ -75,6 +75,9 @@ public class EchoClient implements ModInitializer, SimpleSynchronousResourceRelo
     
     @Subscribe
     public void onFrameStart(FrameStartEvent event) {
+        if (Module.client == null) {
+            Module.client = Minecraft.getInstance();
+        }
         initializeReferencedClass(RenderDevice.class);
         if (renderDevice != null) {
             frameNumber++;

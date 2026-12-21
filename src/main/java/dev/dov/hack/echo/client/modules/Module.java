@@ -12,7 +12,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 
 public class Module implements MinecraftAccess {
-    protected static final Minecraft client = Minecraft.getInstance();
+    protected static volatile Minecraft client = null;
 
     public List<Setting> settings;
     private boolean enabled;

@@ -63,8 +63,7 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
         echo$pendingHud = false;
         echo$drawHudBeforeBlur = false;
         echo$mirrorDraws = false;
-        if (echo$mainGuiPass && !EchoClient.eventsDisabled && EchoClient.uiRenderer != null && EchoClient.commandEncoder != null
-                && Minecraft.getInstance().level != null) {
+        if (echo$mainGuiPass && !EchoClient.eventsDisabled && EchoClient.uiRenderer != null && EchoClient.commandEncoder != null) {
             if (!EchoClient.externalRendererActive && MinecraftRenderState.getScreen() instanceof ClientScreen) {
                 EchoClient.uiRenderer.updateBackdrop();
             }
