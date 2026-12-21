@@ -33,7 +33,7 @@ public class ClickGui extends Module {
 
     
     public ClickGui() {
-        super(new ModuleInfo(dev.dov.hack.echo.client.init.CatalogText.literal("Click GUI"), dev.dov.hack.echo.client.init.CatalogText.literal("Click-based GUI"), dev.dov.hack.echo.client.modules.ModuleCategory.INTERNALS, 344));
+        super(new ModuleInfo(dev.dov.hack.echo.client.init.CatalogText.literal("Click GUI"), dev.dov.hack.echo.client.init.CatalogText.literal("Click-based GUI"), dev.dov.hack.echo.client.modules.ModuleCategory.INTERNALS, 229));
     }
 
     @Override

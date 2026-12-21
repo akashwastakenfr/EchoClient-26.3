@@ -51,8 +51,12 @@ public enum InputKey {
     }
 
     static {
+        // 26.3 runs SDL: keyboard events carry SDL scancodes and mouse events carry
+        // SDL button codes (1=L, 2=M, 3=R). The GLFW codes in glfwCode are dead
+        // values kept only as the historical definition order; every runtime
+        // comparison happens in SDL space via `code`.
         for (InputKey key : values()) {
-            key.code = key.glfwCode;
+            key.code = key.legacyScanCode;
             if (key != NONE) {
                 (key.mouse ? mouseByCode : keyboardByCode).put(key.code, key);
             }
@@ -133,8 +137,8 @@ public enum InputKey {
                 return true;
             }
             return switch (code) {
-                case 0 -> Minecraft.getInstance().mouseHandler.isLeftPressed();
-                case 1 -> Minecraft.getInstance().mouseHandler.isRightPressed();
+                case 1 -> Minecraft.getInstance().mouseHandler.isLeftPressed();
+                case 3 -> Minecraft.getInstance().mouseHandler.isRightPressed();
                 case 2 -> Minecraft.getInstance().mouseHandler.isMiddlePressed();
                 default -> false;
             };

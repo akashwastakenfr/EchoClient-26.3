@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 
 public final class InputState {
     private InputState() {
@@ -42,8 +41,8 @@ public final class InputState {
         long handle = client.getWindow().handle();
         MouseButtonInfo input = new MouseButtonInfo(key.getValue(), 0);
         for (int i = 0; i < count; i++) {
-            ((MouseAccessor) client.mouseHandler).invokeOnMouseButton(handle, input, GLFW.GLFW_PRESS);
-            ((MouseAccessor) client.mouseHandler).invokeOnMouseButton(handle, input, GLFW.GLFW_RELEASE);
+            ((MouseAccessor) client.mouseHandler).invokeOnMouseButton(handle, input, 1);
+            ((MouseAccessor) client.mouseHandler).invokeOnMouseButton(handle, input, 0);
         }
         binding.setDown(wasPressed);
     }

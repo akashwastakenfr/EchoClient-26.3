@@ -9,7 +9,6 @@ import dev.dov.hack.echo.client.modules.internals.ClickGui;
 import dev.dov.hack.echo.client.keyboard.InputKey;
 import java.util.HashMap;
 import java.util.Map;
-import org.lwjgl.glfw.GLFW;
 
 public class FeatureBindHandler extends ClientHandler {
     private final Map<Integer, Boolean> previousMouseStates = new HashMap<>();
@@ -20,8 +19,8 @@ public class FeatureBindHandler extends ClientHandler {
         if (EchoClient.ModuleManager == null) {
             return;
         }
-        boolean pressed = event.getAction() == GLFW.GLFW_PRESS;
-        if (!pressed && event.getAction() != GLFW.GLFW_RELEASE) {
+        boolean pressed = event.getAction() == 1;
+        if (!pressed && event.getAction() != 0) {
             return;
         }
         if (pressed && CLIENT().gui.screen() != null) {

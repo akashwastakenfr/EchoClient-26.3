@@ -7,7 +7,6 @@ import dev.dov.hack.echo.client.render.RenderBackendManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,7 +30,7 @@ public class MouseMixin {
         if (EchoClient.eventsDisabled) {
             return;
         }
-        KeybindingCache.setMousePressed(input.button(), action == GLFW.GLFW_PRESS);
+        KeybindingCache.setMousePressed(input.button(), action == 1);
     }
 
     @ModifyVariable(method = "onMove", at = @At("HEAD"), argsOnly = true, ordinal = 0)
