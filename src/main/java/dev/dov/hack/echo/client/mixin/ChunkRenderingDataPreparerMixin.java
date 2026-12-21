@@ -1,24 +1,25 @@
 package dev.dov.hack.echo.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.dov.hack.echo.client.EchoClient;
 import dev.dov.hack.echo.client.event.render.OcclusionGraphEvent;
 import net.minecraft.client.renderer.SectionOcclusionGraph;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(SectionOcclusionGraph.class)
 public class ChunkRenderingDataPreparerMixin {
-    @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private boolean modifyUpdateSectionOcclusionGraph(boolean cullChunks) {
+    @ModifyExpressionValue(method = "addSectionsInFrustum", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/state/level/CameraRenderState;smartCull:Z"))
+    private boolean modifyUpdateSectionOcclusionGraph(boolean smartCull) {
         if (EchoClient.eventsDisabled) {
-            return cullChunks;
+            return smartCull;
         }
-        if (!cullChunks) {
+        if (!smartCull) {
             return false;
         }
         OcclusionGraphEvent event = new OcclusionGraphEvent();
         event.post();
-        return event.cancelled ? false : cullChunks;
+        return event.cancelled ? false : smartCull;
     }
 }

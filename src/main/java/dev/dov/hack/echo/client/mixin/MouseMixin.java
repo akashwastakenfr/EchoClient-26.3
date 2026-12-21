@@ -18,15 +18,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MouseHandler.class)
 public class MouseMixin {
-    @Shadow private double cursorDeltaX;
-    @Shadow private double cursorDeltaY;
+    @Shadow private double accumulatedDX;
+    @Shadow private double accumulatedDY;
 
-    @ModifyVariable(method = "onMouseButton", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(method = "onButton", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private long normalizeButtonWindow(long window) {
         return echo$normalizeWindow(window);
     }
 
-    @Inject(method = "onMouseButton", at = @At("HEAD"))
+    @Inject(method = "onButton", at = @At("HEAD"))
     private void cacheMouseButton(long window, MouseButtonInfo input, int action, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -34,12 +34,12 @@ public class MouseMixin {
         KeybindingCache.setMousePressed(input.button(), action == GLFW.GLFW_PRESS);
     }
 
-    @ModifyVariable(method = "onCursorPos", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(method = "onMove", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private long normalizeCursorWindow(long window) {
         return echo$normalizeWindow(window);
     }
 
-    @ModifyVariable(method = "onMouseScroll", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(method = "onScroll", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private long normalizeScrollWindow(long window) {
         return echo$normalizeWindow(window);
     }
@@ -51,23 +51,23 @@ public class MouseMixin {
                 ? Minecraft.getInstance().getWindow().handle() : window;
     }
 
-    @Inject(method = "updateMouse", at = @At("HEAD"))
+    @Inject(method = "handleAccumulatedMovement", at = @At("HEAD"))
     private void updateMouseDeltas(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
-        MouseMovementEvent.Pre event = new MouseMovementEvent.Pre(cursorDeltaX, cursorDeltaY);
+        MouseMovementEvent.Pre event = new MouseMovementEvent.Pre(accumulatedDX, accumulatedDY);
         event.post();
-        cursorDeltaX = event.deltaX;
-        cursorDeltaY = event.deltaY;
+        accumulatedDX = event.deltaX;
+        accumulatedDY = event.deltaY;
     }
 
-    @Inject(method = "updateMouse", at = @At("TAIL"), cancellable = true)
+    @Inject(method = "handleAccumulatedMovement", at = @At("TAIL"), cancellable = true)
     private void afterMouseUpdate(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
-        MouseMovementEvent.Post event = new MouseMovementEvent.Post(cursorDeltaX, cursorDeltaY);
+        MouseMovementEvent.Post event = new MouseMovementEvent.Post(accumulatedDX, accumulatedDY);
         event.post();
         if (event.cancelled) {
             callback.cancel();

@@ -7,23 +7,18 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.TickRateManager;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
+@Mixin(LevelExtractor.class)
 public abstract class WorldRendererEntityStateMixin {
-    @Shadow
-    protected abstract EntityRenderState getAndUpdateRenderState(Entity entity, float tickProgress);
-
-    @Inject(method = "fillEntityRenderStates", at = @At("RETURN"))
+    @Inject(method = "extractVisibleEntities", at = @At("RETURN"))
     private void onFillEntityRenderStatesReturn(Camera camera, Frustum frustum, DeltaTracker ticks, LevelRenderState state, CallbackInfo callback) {
         if (MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
                 && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
@@ -32,7 +27,7 @@ public abstract class WorldRendererEntityStateMixin {
                 LocalPlayer player = MinecraftAccess.CLIENT.player;
                 TickRateManager tickManager = MinecraftAccess.CLIENT.level.tickRateManager();
                 float tickProgress = ticks.getGameTimeDeltaPartialTick(!tickManager.isEntityFrozen(player));
-                EntityRenderState playerState = getAndUpdateRenderState(player, tickProgress);
+                EntityRenderState playerState = MinecraftAccess.CLIENT.getEntityRenderDispatcher().extractEntity(player, tickProgress);
                 state.entityRenderStates.add(playerState);
             }
         }

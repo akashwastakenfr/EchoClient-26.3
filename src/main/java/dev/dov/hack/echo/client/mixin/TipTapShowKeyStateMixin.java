@@ -15,7 +15,7 @@ public class TipTapShowKeyStateMixin {
     public static final String EXTERNAL_TIPTAP_RENDERABLE_BUTTON =
             "com/spyxar/tiptapshow/components/RenderableButton";
 
-    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isPressed()Z", remap = true), remap = false, require = 0)
+    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z", remap = true), remap = false, require = 0)
     private boolean redirectDisplayedKeyState(KeyMapping binding) {
         return EchoClient.eventsDisabled ? binding.isDown() : KeyStateOverrides.isPressed(binding);
     }

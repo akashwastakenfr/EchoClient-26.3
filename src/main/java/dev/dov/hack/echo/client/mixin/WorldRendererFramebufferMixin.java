@@ -21,18 +21,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LevelRenderer.class)
 public abstract class WorldRendererFramebufferMixin implements Platform.SceneBuffer {
-    @Shadow private RenderTarget entityOutlineFramebuffer;
-    @Shadow protected abstract boolean canDrawEntityOutlines();
+    @Shadow private RenderTarget entityOutlineTarget;
+    @Shadow private boolean currentFrameRendersEntityOutline;
     @Unique private boolean echo$skipNextOutlineDraw;
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;loadPostEffect(Lnet/minecraft/resources/Identifier;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;getPostChain(Lnet/minecraft/resources/Identifier;Ljava/util/Set;)Lnet/minecraft/client/renderer/PostChain;"))
     private PostChain loadOutlinePostEffect(ShaderManager loader, Identifier id, Set<Identifier> framebufferIds, Operation<PostChain> original) {
         OutlineFramebufferEvent.Render event = new OutlineFramebufferEvent.Render();
         event.post();
         return event.cancelled ? null : original.call(loader, id, framebufferIds);
     }
 
-    @Inject(method = "drawEntityOutlinesFramebuffer", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "blitEntityOutline", at = @At("HEAD"), cancellable = true)
     private void cancelPreparedOutlineDraw(CallbackInfo callback) {
         if (echo$skipNextOutlineDraw) {
             echo$skipNextOutlineDraw = false;
@@ -40,17 +40,18 @@ public abstract class WorldRendererFramebufferMixin implements Platform.SceneBuf
         }
     }
 
-    @Inject(method = "getEntityOutlinesFramebuffer", at = @At("RETURN"), cancellable = true)
-    private void useHandChamsFramebuffer(CallbackInfoReturnable<RenderTarget> callback) {
-        if (HandChamsRenderer.isFlushingOutlines()) {
-            callback.setReturnValue(HandChamsRenderer.getFramebuffer());
+    @WrapOperation(method = "blitEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;getColorTextureView()Lcom/mojang/renderpearl/api/textures/GpuTextureView;"))
+    private com.mojang.renderpearl.api.textures.GpuTextureView useHandChamsOutlineTexture(RenderTarget target, Operation<com.mojang.renderpearl.api.textures.GpuTextureView> original) {
+        if (HandChamsRenderer.isFlushingOutlines() && HandChamsRenderer.getFramebuffer() != null) {
+            return HandChamsRenderer.getFramebuffer().getColorTextureView();
         }
+        return original.call(target);
     }
 
     @Override
     public void updateOutlineFramebufferCancellation() {
         OutlineFramebufferEvent.Prepare event = new OutlineFramebufferEvent.Prepare(
-                entityOutlineFramebuffer, canDrawEntityOutlines());
+                entityOutlineTarget, currentFrameRendersEntityOutline);
         event.post();
         echo$skipNextOutlineDraw = event.cancelled;
     }

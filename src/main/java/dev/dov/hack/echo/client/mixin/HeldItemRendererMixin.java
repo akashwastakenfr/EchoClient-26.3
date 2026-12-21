@@ -32,7 +32,7 @@ public class HeldItemRendererMixin {
     }
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
-    private void applyViewModelTransform(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, float tickProgress, float pitch, InteractionHand hand, ItemStack stack, float equipProgress, PoseStack matrices, SubmitNodeCollector queue, int light, CallbackInfo callback) {
+    private void applyViewModelTransform(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, float tickProgress, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack matrices, SubmitNodeCollector queue, int light, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }

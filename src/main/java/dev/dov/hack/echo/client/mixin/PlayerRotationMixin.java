@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Player.class)
 public abstract class PlayerRotationMixin {
-    @ModifyExpressionValue(method = "tickMovement", at = @At(
-        value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYaw()F", ordinal = 0))
+    @ModifyExpressionValue(method = "aiStep", at = @At(
+        value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F", ordinal = 0))
     private float modifyTickMovementAtGetYawAtOrdinal0(float yaw) {
         if ((Object) this != MinecraftAccess.CLIENT.player) {
             return yaw;
@@ -23,14 +23,14 @@ public abstract class PlayerRotationMixin {
         return RotationEvent.dispatch(RotationContext.HEAD, yaw, MinecraftAccess.CLIENT.player.getXRot()).getYaw();
     }
 
-    @Redirect(method = {"knockbackTarget", "doSweepingAttack"}, at = @At(
-        value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYaw()F"))
+    @Redirect(method = {"causeExtraKnockback", "doSweepAttack"}, at = @At(
+        value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"))
     private float redirectKnockbackTargetAtGetYaw(Player player) {
         return player != MinecraftAccess.CLIENT.player ? player.getYRot()
             : RotationEvent.dispatch(RotationContext.ATTACK, player.getYRot(), player.getXRot()).getYaw();
     }
 
-    @Redirect(method = "knockbackTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;"))
+    @Redirect(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 redirectKnockbackTargetAtMultiply(Vec3 velocity, double x, double y, double z) {
         if (!EchoClient.eventsDisabled && (Object) this == MinecraftAccess.CLIENT.player
                 && EchoClient.ModuleManager != null) {
@@ -43,7 +43,7 @@ public abstract class PlayerRotationMixin {
         return velocity.multiply(x, y, z);
     }
 
-    @Redirect(method = "knockbackTarget", at = @At(
+    @Redirect(method = "causeExtraKnockback", at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setSprinting(Z)V"))
     private void redirectKnockbackTargetAtSetSprinting(Player player, boolean sprinting) {
         if (!EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {

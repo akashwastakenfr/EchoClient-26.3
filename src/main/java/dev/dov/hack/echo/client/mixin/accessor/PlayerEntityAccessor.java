@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(Player.class)
 public interface PlayerEntityAccessor {
-    @Invoker("isSpaceAroundPlayerEmpty")
+    @Invoker("canFallAtLeast")
     boolean invokeIsSpaceAroundPlayerEmpty(double offsetX, double offsetY, double offsetZ);
 }
