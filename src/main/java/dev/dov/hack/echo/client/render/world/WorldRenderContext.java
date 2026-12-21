@@ -127,11 +127,36 @@ public final class WorldRenderContext {
 
     
     public void flush() {
-        depthTestedGeometry.renderTo(worldColorTexture.views[0]);
-        overlayGeometry.renderTo(worldColorTexture.views[0]);
+        boolean depthContent = depthTestedGeometry.hasContent();
+        boolean overlayContent = overlayGeometry.hasContent();
+        boolean worldContent = depthContent || overlayContent;
+        if (worldContent) {
+            // The depth-tested pass clears the shared target, so it must run
+            // whenever either group has content; its draws self-skip when empty.
+            depthTestedGeometry.renderTo(worldColorTexture.views[0]);
+            if (overlayContent) {
+                overlayGeometry.renderTo(worldColorTexture.views[0]);
+            }
+        }
         CommandEncoder commands = EchoClient.commandEncoder;
-        if (!(MinecraftRenderState.getScreen() instanceof ClientScreen)) {
-            EchoClient.uiRenderer.updateBackdrop(commands);
+        UiRenderer renderer = EchoClient.uiRenderer;
+        if (renderer != null
+                && !(MinecraftRenderState.getScreen() instanceof ClientScreen)
+                && (renderer.backdropTexture == null || renderer.backdropConsumed)) {
+            // Only recompute the glass-panel backdrop chain when something actually
+            // sampled it last frame (in-world HUD panels) or it has never been built;
+            // a ClientScreen refreshes it in prepareHudPass instead.
+            renderer.updateBackdrop(commands);
+        }
+        if (renderer != null) {
+            renderer.backdropConsumed = false;
+        }
+        if (!worldContent) {
+            // Both world geometry groups were empty: worldColorTexture keeps last
+            // frame's (stale) content, which nothing composites, and the next frame
+            // with content clears it in its depth-tested pass. Skipping the
+            // composite here avoids a full-screen copy for a transparent no-op.
+            return;
         }
         commands.transitionTexture(worldColorTexture.views[0], 2, TextureAccess.SAMPLED, TextureLayout.SHADER_READ_ONLY);
         worldComposite.draw(worldColorTexture.views[0], 0.0F, 0.0F, GuiDimensions.width(), GuiDimensions.height(), 0.0F, 1.0F, 0.0F);

@@ -10,6 +10,14 @@ public interface RenderBatch {
     
     default void reset() {}
 
+    /**
+     * True when this batch queued work for the current frame. Frame pipelines
+     * skip their render pass entirely when no batch has content.
+     */
+    default boolean hasContent() {
+        return false;
+    }
+
     void draw(CommandEncoder encoder, RenderPass pass);
 
     void destroy();

@@ -60,6 +60,21 @@ public final class DepthTestedWorldGeometry extends WorldGeometry {
         batches.forEach(RenderBatch::reset);
     }
 
+    public boolean hasContent() {
+        for (RenderBatch batch : batches) {
+            if (batch.hasContent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Renders (or, when this group is empty, just clears) into the shared world
+     * color target. The clear is load-bearing: the overlay group draws into the
+     * same target afterwards, so this pass must run whenever either group has
+     * content even if this group itself is empty.
+     */
     public void renderTo(TextureView colorTarget) {
         CommandEncoder commands = EchoClient.commandEncoder;
         batches.forEach(batch -> batch.prepare(commands));

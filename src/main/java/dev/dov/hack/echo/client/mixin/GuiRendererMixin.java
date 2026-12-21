@@ -37,6 +37,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererMixin implements Platform.GuiLoop {
     @Shadow @Final private GuiRenderState renderState;
+    @Unique
+    private static volatile boolean echo$resolvedClasses;
     @Unique private boolean echo$mainGuiPass;
     @Unique private boolean echo$pendingHud;
     @Unique private boolean echo$drawHudBeforeBlur;
@@ -45,11 +47,14 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
     
     @Unique
     private static boolean echo$shouldDeferHud() {
-        try {
-            Class.forName(RotationPriority.class.getName(), true, RotationPriority.class.getClassLoader());
-            Class.forName(Screen.class.getName(), true, Screen.class.getClassLoader());
-        } catch (ClassNotFoundException missingResolvedClass) {
-            throw new IllegalStateException("Resolved class initialization failed", missingResolvedClass);
+        if (!echo$resolvedClasses) {
+            try {
+                Class.forName(RotationPriority.class.getName(), true, RotationPriority.class.getClassLoader());
+                Class.forName(Screen.class.getName(), true, Screen.class.getClassLoader());
+            } catch (ClassNotFoundException missingResolvedClass) {
+                throw new IllegalStateException("Resolved class initialization failed", missingResolvedClass);
+            }
+            echo$resolvedClasses = true;
         }
         Screen screen = MinecraftRenderState.getScreen();
         if (screen instanceof ClientScreen) {
@@ -64,7 +69,6 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
         echo$drawHudBeforeBlur = false;
         echo$mirrorDraws = false;
         if (echo$mainGuiPass && !EchoClient.eventsDisabled && EchoClient.uiRenderer != null && EchoClient.commandEncoder != null) {
-            EchoClient.LOGGER.info("[ECHOTRACE] prepareHudPass screen={}", MinecraftRenderState.getScreen());
             if (!EchoClient.externalRendererActive && MinecraftRenderState.getScreen() instanceof ClientScreen) {
                 EchoClient.uiRenderer.updateBackdrop();
             }

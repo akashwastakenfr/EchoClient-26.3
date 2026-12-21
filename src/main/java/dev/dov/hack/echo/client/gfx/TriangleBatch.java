@@ -64,6 +64,11 @@ public class TriangleBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return instanceCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder encoder, RenderPass pass) {
         pass.setPipeline(pipeline);
         pass.setVertexBuffer(instanceBuffer.wholeSlice());

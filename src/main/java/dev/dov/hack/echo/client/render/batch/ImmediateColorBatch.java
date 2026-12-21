@@ -161,6 +161,11 @@ public final class ImmediateColorBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingVertices > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         if (pendingVertices == 0) {
             return;

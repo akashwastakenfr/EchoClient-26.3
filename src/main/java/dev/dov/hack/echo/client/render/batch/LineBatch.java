@@ -61,6 +61,11 @@ public final class LineBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return count > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder encoder, RenderPass pass) {
         pass.setPipeline(pipeline);
         pass.setVertexBuffer(instances.wholeSlice());

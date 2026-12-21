@@ -78,7 +78,19 @@ public final class OverlayWorldGeometry extends WorldGeometry {
         batches.forEach(RenderBatch::reset);
     }
 
+    public boolean hasContent() {
+        for (RenderBatch batch : batches) {
+            if (batch.hasContent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void renderTo(TextureView colorTarget) {
+        if (!hasContent()) {
+            return;
+        }
         CommandEncoder commands = EchoClient.commandEncoder;
         batches.forEach(batch -> batch.prepare(commands));
         commands.transitionTexture(colorTarget, 2, TextureAccess.COLOR_ATTACHMENT, TextureLayout.COLOR_ATTACHMENT);

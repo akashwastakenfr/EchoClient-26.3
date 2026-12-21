@@ -148,6 +148,11 @@ public class MultiTextureEffectBatch implements EffectBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         if (pendingCount == 0) {
             return;

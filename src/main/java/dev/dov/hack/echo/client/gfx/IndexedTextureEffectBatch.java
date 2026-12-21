@@ -122,6 +122,11 @@ public class IndexedTextureEffectBatch implements EffectBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder encoder, RenderPass pass) {
         if (pendingCount == 0) {
             return;

@@ -80,6 +80,11 @@ public class ParticleBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return count > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         TextureView atlas = EchoClient.particleManager.getTexture();
         if (count == 0 || atlas == null) {

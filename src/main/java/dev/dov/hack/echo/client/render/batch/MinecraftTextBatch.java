@@ -199,6 +199,11 @@ public class MinecraftTextBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         if (pendingCount == 0) return;
         int start = firstInstance;

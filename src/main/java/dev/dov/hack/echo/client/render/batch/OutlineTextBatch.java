@@ -150,6 +150,11 @@ public class OutlineTextBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         if (pendingCount == 0) return;
         pass.setPipeline(pipeline);

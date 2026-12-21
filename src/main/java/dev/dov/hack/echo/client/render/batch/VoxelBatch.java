@@ -195,6 +195,11 @@ public final class VoxelBatch implements RenderBatch, SectionUpdateListener {
     }
 
     @Override
+    public boolean hasContent() {
+        return sectionCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         WorldRenderContext context = EchoClient.worldRenderer;
         if (sectionCount == 0 || context.viewProjectionMatrix == null) {

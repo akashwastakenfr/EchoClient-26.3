@@ -85,6 +85,13 @@ public class UiRenderer {
     public TextureView backdropTexture;
     public TextureView halfResolutionBackdrop;
     public TextureView fullResolutionBackdrop;
+    /**
+     * Set by any draw that samples a backdrop texture (HUD glass panels, dashboard
+     * background). The world flush uses last frame's value to decide whether the
+     * backdrop chain needs to be recomputed this frame; a ClientScreen always
+     * forces an update via prepareHudPass instead.
+     */
+    public boolean backdropConsumed;
     public static DeviceCapabilities NativeCapabilities;
     private int dumpFrames = 0;
 
@@ -189,6 +196,9 @@ public class UiRenderer {
     }
 
     public void drawBackdrop(TextureView image, float x, float y, float width, float height, float radius, float opacity, boolean mask, int color) {
+        if (image == backdropTexture || image == halfResolutionBackdrop || image == fullResolutionBackdrop) {
+            backdropConsumed = true;
+        }
         enqueueBatch(SCREEN_IMAGE_BATCH, () -> {
             reserveImage(screenImages);
             screenImages.draw(image, x, y, width, height, radius, opacity, color, mask, 0.0F, 0.0F, 1.0F, 1.0F, nextDepth());
@@ -411,6 +421,23 @@ public class UiRenderer {
 
     public void endFrame() {
         if (!frameActive) {
+            return;
+        }
+        boolean content = !frameCalls.isEmpty() || !retainedCalls.isEmpty();
+        if (!content) {
+            for (RenderBatch batch : batches) {
+                if (batch.hasContent()) {
+                    content = true;
+                    break;
+                }
+            }
+        }
+        if (!content) {
+            // Nothing was drawn into the HUD pass this frame: skip opening a
+            // render pass (a full clear on weak GPUs) entirely.
+            frameCalls.clear();
+            retainedCalls.clear();
+            frameActive = false;
             return;
         }
         pass = passFactory.get();

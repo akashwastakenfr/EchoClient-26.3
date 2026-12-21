@@ -75,12 +75,17 @@ public class EchoClient implements ModInitializer, SimpleSynchronousResourceRelo
     }
 
     
+    public static volatile boolean renderDeviceInitialized;
+    
     @Subscribe
     public void onFrameStart(FrameStartEvent event) {
         if (Module.peekClient() == null) {
             Module.updateClientInstance(Minecraft.getInstance());
         }
-        initializeReferencedClass(RenderDevice.class);
+        if (!renderDeviceInitialized) {
+            initializeReferencedClass(RenderDevice.class);
+            renderDeviceInitialized = true;
+        }
         if (renderDevice != null) {
             frameNumber++;
             renderDevice.beginFrame();

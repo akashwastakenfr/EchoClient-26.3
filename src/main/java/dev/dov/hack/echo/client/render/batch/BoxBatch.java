@@ -64,6 +64,11 @@ public final class BoxBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return instanceCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder commands, RenderPass pass) {
         pass.setPipeline(pipeline);
         pass.setVertexBuffer(instances.wholeSlice());

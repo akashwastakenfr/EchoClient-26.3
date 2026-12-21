@@ -112,6 +112,11 @@ public class QuadBatch implements RenderBatch {
     }
 
     @Override
+    public boolean hasContent() {
+        return pendingCount > 0;
+    }
+
+    @Override
     public void draw(CommandEncoder encoder, RenderPass pass) {
         if (pendingCount == 0) {
             return;
