@@ -67,21 +67,17 @@ public class MinecraftTextBatch implements RenderBatch {
         sampler = device.createSampler(SamplerInfo.builder().filter(Filter.NEAREST).build());
     }
 
-    private static Field FONTS_FIELD;
-    private static Field GLYPH_MIN_X, GLYPH_MIN_Y, GLYPH_MAX_X, GLYPH_MAX_Y;
-    private static Field GLYPH_MIN_U, GLYPH_MIN_V, GLYPH_MAX_U, GLYPH_MAX_V;
+    private static Field GLYPH_LEFT, GLYPH_RIGHT, GLYPH_UP, GLYPH_DOWN;
+    private static Field GLYPH_U0, GLYPH_U1, GLYPH_V0, GLYPH_V1;
     private static Field GLYPH_TEXTURE_VIEW;
 
     static {
         try {
-            FONTS_FIELD = Minecraft.class.getDeclaredField("textRenderer");
-        } catch (Exception ignored) {}
-        try {
             Class<?> cls = BakedSheetGlyph.class;
-            GLYPH_MIN_X = getField(cls, "minX"); GLYPH_MIN_Y = getField(cls, "minY");
-            GLYPH_MAX_X = getField(cls, "maxX"); GLYPH_MAX_Y = getField(cls, "maxY");
-            GLYPH_MIN_U = getField(cls, "minU"); GLYPH_MIN_V = getField(cls, "minV");
-            GLYPH_MAX_U = getField(cls, "maxU"); GLYPH_MAX_V = getField(cls, "maxV");
+            GLYPH_LEFT = getField(cls, "left"); GLYPH_RIGHT = getField(cls, "right");
+            GLYPH_UP = getField(cls, "up"); GLYPH_DOWN = getField(cls, "down");
+            GLYPH_U0 = getField(cls, "u0"); GLYPH_U1 = getField(cls, "u1");
+            GLYPH_V0 = getField(cls, "v0"); GLYPH_V1 = getField(cls, "v1");
             GLYPH_TEXTURE_VIEW = getField(cls, "textureView");
         } catch (Exception ignored) {}
     }
@@ -96,15 +92,18 @@ public class MinecraftTextBatch implements RenderBatch {
         try { return f.getFloat(g); } catch (Exception e) { return 0f; }
     }
 
+    private static java.lang.reflect.Method GLYPH_SOURCE_METHOD;
+
     private static GlyphSource getFonts() {
         try {
-            Field f = Minecraft.getInstance().font.getClass().getDeclaredField("fonts");
-            f.setAccessible(true);
-            Object fontsObj = f.get(Minecraft.getInstance().font);
-            java.lang.reflect.Method m = fontsObj.getClass().getMethod("getGlyphs", FontDescription.class);
-            return (GlyphSource) m.invoke(fontsObj, FontDescription.DEFAULT);
+            if (GLYPH_SOURCE_METHOD == null) {
+                GLYPH_SOURCE_METHOD = net.minecraft.client.gui.Font.class
+                        .getDeclaredMethod("getGlyphSource", FontDescription.class);
+                GLYPH_SOURCE_METHOD.setAccessible(true);
+            }
+            return (GlyphSource) GLYPH_SOURCE_METHOD.invoke(Minecraft.getInstance().font, FontDescription.DEFAULT);
         } catch (Exception e) {
-            throw new RuntimeException("Cannot access textRenderer.fonts", e);
+            throw new RuntimeException("Cannot access font glyph source", e);
         }
     }
 
@@ -167,12 +166,12 @@ public class MinecraftTextBatch implements RenderBatch {
         }
         int monochrome = (gpuTex != null && gpuTex.texture().getFormat() == GpuFormat.R8_UNORM) ? 1 : 0;
         long address = instances.mappedAddress() + (long) (firstInstance + pendingCount) * STRIDE;
-        float minX = glyphField(GLYPH_MIN_X, glyph), minY = glyphField(GLYPH_MIN_Y, glyph);
-        float maxX = glyphField(GLYPH_MAX_X, glyph), maxY = glyphField(GLYPH_MAX_Y, glyph);
-        float minU = glyphField(GLYPH_MIN_U, glyph), minV = glyphField(GLYPH_MIN_V, glyph);
-        float maxU = glyphField(GLYPH_MAX_U, glyph), maxV = glyphField(GLYPH_MAX_V, glyph);
-        NativeMemoryWrites.putFloat4(address, x + minX * scale, y + minY * scale, (maxX - minX) * scale, (maxY - minY) * scale);
-        NativeMemoryWrites.putFloat4(address + 16, minU, minV, maxU, maxV);
+        float left = glyphField(GLYPH_LEFT, glyph), up = glyphField(GLYPH_UP, glyph);
+        float right = glyphField(GLYPH_RIGHT, glyph), down = glyphField(GLYPH_DOWN, glyph);
+        float u0 = glyphField(GLYPH_U0, glyph), v0 = glyphField(GLYPH_V0, glyph);
+        float u1 = glyphField(GLYPH_U1, glyph), v1 = glyphField(GLYPH_V1, glyph);
+        NativeMemoryWrites.putFloat4(address, x + left * scale, y + up * scale, (right - left) * scale, (down - up) * scale);
+        NativeMemoryWrites.putFloat4(address + 16, u0, v0, u1, v1);
         NativeMemoryWrites.putInt2(address + 32, color, monochrome);
         NativeMemoryWrites.putFloat(address + 40, depth);
         pendingCount++;

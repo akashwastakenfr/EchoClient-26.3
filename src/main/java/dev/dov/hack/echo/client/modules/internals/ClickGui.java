@@ -18,7 +18,17 @@ public class ClickGui extends Module {
     static {
         SCROLL_SPEED_TOOLTIP = "Timing";
         SUPPORTS_STREAM_PROOF =
-                Platform.get() == Platform.WINDOWS || Platform.get() == Platform.MACOSX;
+                (Platform.get() == Platform.WINDOWS || Platform.get() == Platform.MACOSX)
+                        && glfwAvailable();
+    }
+
+    private static boolean glfwAvailable() {
+        try {
+            Class.forName("org.lwjgl.glfw.GLFW", false, ClickGui.class.getClassLoader());
+            return true;
+        } catch (Throwable unavailable) {
+            return false;
+        }
     }
 
     

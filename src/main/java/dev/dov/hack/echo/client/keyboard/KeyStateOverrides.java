@@ -1,6 +1,5 @@
 package dev.dov.hack.echo.client.keyboard;
 
-import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
@@ -10,8 +9,6 @@ import net.minecraft.client.KeyMapping;
 public final class KeyStateOverrides {
     private static final long OVERRIDE_LIFETIME_NANOS = 75_000_000L;
     private static final Map<KeyMapping, KeyOverride> overrides = new ConcurrentHashMap<>();
-    private static final String BOUND_KEY_BRIDGE_METHOD = "bridge$getKey";
-    private static Method boundKeyBridge;
 
     private KeyStateOverrides() {
     }
@@ -66,11 +63,8 @@ public final class KeyStateOverrides {
 
     private static Object readBoundKey(KeyMapping binding) {
         try {
-            if (boundKeyBridge == null) {
-                boundKeyBridge = binding.getClass().getMethod(BOUND_KEY_BRIDGE_METHOD);
-            }
-            return boundKeyBridge.invoke(binding);
-        } catch (ReflectiveOperationException exception) {
+            return ((dev.dov.hack.echo.client.mixin.accessor.KeyBindingAccessor) binding).getBoundKey();
+        } catch (Exception exception) {
             return null;
         }
     }
