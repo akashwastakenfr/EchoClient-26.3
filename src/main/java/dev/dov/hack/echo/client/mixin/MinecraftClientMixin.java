@@ -15,6 +15,7 @@ import dev.dov.hack.echo.client.event.lifecycle.ScreenChangeEvent;
 import dev.dov.hack.echo.client.event.lifecycle.WorldTickContextEvent;
 import dev.dov.hack.echo.client.event.render.EntityOutlineEvent;
 import dev.dov.hack.echo.client.keyboard.KeybindingEvents;
+import dev.dov.hack.echo.client.modules.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -50,6 +51,9 @@ public class MinecraftClientMixin {
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     public void beforeClientTick(CallbackInfo callback) {
+        if (Module.peekClient() == null) {
+            Module.updateClientInstance((Minecraft) (Object) this);
+        }
         if (EchoClient.eventsDisabled) {
             return;
         }
