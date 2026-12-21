@@ -227,7 +227,7 @@ public class AutoCrystal extends Module {
             return;
         }
         if (state.isAir() || !hasCrystal || findObsidianSlot() == -1) return;
-        BlockPos placement = state.canBeReplaced() ? position : position.offset(hit.getDirection());
+        BlockPos placement = state.canBeReplaced() ? position : position.relative(hit.getDirection());
         BlockState placementState = client.level.getBlockState(placement);
         if (!placementState.isAir() && !placementState.canBeReplaced()) return;
         enterStage(CrystalPlacementStage.SWITCH_OBSIDIAN, sampleDelayTicks(switchDelay));

@@ -31,7 +31,8 @@ public final class FramebufferBlur implements AutoCloseable {
     public void captureMainFramebuffer() {
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (framebuffer == null) {
-            framebuffer = new TextureTarget(FRAMEBUFFER_NAME, main.width, main.height, true);
+            framebuffer = new TextureTarget(FRAMEBUFFER_NAME, main.width, main.height,
+                    main.getColorTexture().getFormat(), main.getDepthTexture().getFormat());
         } else if (framebuffer.width != main.width || framebuffer.height != main.height) {
             framebuffer.resize(main.width, main.height);
         }

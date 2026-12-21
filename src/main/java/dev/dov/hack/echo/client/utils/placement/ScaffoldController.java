@@ -249,7 +249,7 @@ public class ScaffoldController {
         double halfWidth = CLIENT.player.getBbWidth() / 2.0;
         double component = position.get(across);
         if (component + halfWidth <= column || component - halfWidth >= column + 1) { return target; }
-        return target.offset(across, column - target.get(across));
+        return target.relative(across, column - target.get(across));
     }
 
     private PlacementTarget findPlacement(Vec3 position, Vec3 eye) {
@@ -298,9 +298,9 @@ public class ScaffoldController {
     }
 
     private List<BlockPos> nearbyTargets(BlockPos target, Vec3 position) {
-        return Direction.Plane.HORIZONTAL.stream().map(target::offset)
+        return Direction.Plane.HORIZONTAL.stream().map(target::relative)
                 .filter(candidate -> PlacementWorldQueries.isReplaceable(candidate) && PlacementTargets.hasSupport(candidate, true))
-                .sorted(Comparator.comparingDouble(candidate -> candidate.getSquaredDistance(position))).toList();
+                .sorted(Comparator.comparingDouble((BlockPos candidate) -> candidate.distToCenterSqr(position))).toList();
     }
 
     private BlockHitResult searchPitch(Vec3 eye, float yaw, BlockPos target) {
@@ -311,7 +311,7 @@ public class ScaffoldController {
                 BlockHitResult hit = BlockRaycasts.raycast(eye, yaw, pitch);
                 if (hit == null || hit.getType() != HitResult.Type.BLOCK) { continue; }
                 BlockPos support = hit.getBlockPos();
-                if (PlacementTargets.supportsFace(support, hit.getDirection(), true) && support.offset(hit.getDirection()).equals(target)) { return hit; }
+                if (PlacementTargets.supportsFace(support, hit.getDirection(), true) && support.relative(hit.getDirection()).equals(target)) { return hit; }
             }
         }
         return null;

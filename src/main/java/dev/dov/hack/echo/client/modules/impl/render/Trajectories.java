@@ -100,7 +100,7 @@ public class Trajectories extends Module {
         }
         if (showsPearls()) {
             int argb = trajectoryColor(pearlColor);
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (entity.getType() == EntityTypes.ENDER_PEARL) {
                     drawTrajectory(geometry, FluidAwareProjectileTrajectories.fromEntity(entity), argb);
                 }
@@ -111,7 +111,7 @@ public class Trajectories extends Module {
         }
         if (showsPotions()) {
             int argb = trajectoryColor(potionColor);
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (entity instanceof AbstractThrownPotion) {
                     drawTrajectory(geometry, ThrownProjectileTrajectories.fromEntity(entity), argb);
                 }
@@ -122,7 +122,7 @@ public class Trajectories extends Module {
         }
         if (showsWindCharges()) {
             int argb = trajectoryColor(windChargeColor);
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (entity.getType() == EntityTypes.WIND_CHARGE) {
                     drawTrajectory(geometry, WindChargeTrajectories.fromEntity(entity), argb);
                 }
@@ -142,7 +142,7 @@ public class Trajectories extends Module {
         }
         if (showsFireworks()) {
             int argb = trajectoryColor(fireworkColor);
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (entity instanceof FireworkRocketEntity firework) {
                     drawTrajectory(geometry, CrossbowTrajectories.fromFirework(firework), argb);
                 }
@@ -150,7 +150,7 @@ public class Trajectories extends Module {
         }
         if (showsArrows()) {
             int argb = trajectoryColor(arrowColor);
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (entity instanceof AbstractArrow projectile
                         && !((PersistentProjectileEntityAccessor) projectile).invokeIsInGround()) {
                     drawTrajectory(geometry, BlockImpactProjectileTrajectories.fromEntity(projectile), argb);

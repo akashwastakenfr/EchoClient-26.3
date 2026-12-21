@@ -40,9 +40,9 @@ public class Protect extends Module {
         if (!client.isLocalPlayer(event.playerId)) {
             return;
         }
-        client.playerSkinRenderCache().getFuture(ResolvableProfile.createUnresolved(profileName))
+        client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(profileName))
                 .getNow(Optional.empty())
-                .ifPresent(entry -> event.textures = entry.textures());
+                .ifPresent(entry -> event.textures = entry.playerSkin());
     }
 
 }

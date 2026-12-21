@@ -40,8 +40,8 @@ public class AimVisualizer extends Module {
     private Vec3 findEndpoint(Vec3 origin, float pitch, float yaw, AttackRange range) {
         Vec3 direction = net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw);
         float hitboxMargin = range.hitboxMargin();
-        Vec3 minimum = origin.add(direction.multiply(range.effectiveMinRange(client.player)));
-        Vec3 maximum = origin.add(direction.multiply(range.effectiveMaxRange(client.player)
+        Vec3 minimum = origin.add(direction.scale(range.effectiveMinRange(client.player)));
+        Vec3 maximum = origin.add(direction.scale(range.effectiveMaxRange(client.player)
                 + Math.max(0.0, client.player.getKnownMovement().dot(direction))));
         BlockHitResult blockHit = client.level.clip(new ClipContext(origin, maximum, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, client.player));
         if (blockHit.getType() != HitResult.Type.MISS) {
@@ -50,8 +50,10 @@ public class AimVisualizer extends Module {
                 return maximum;
             }
         }
-        AABB search = AABB.of(minimum, hitboxMargin, hitboxMargin, hitboxMargin)
-                .stretch(maximum.subtract(minimum)).expand(1.0);
+        AABB search = new AABB(
+                minimum.x - hitboxMargin / 2.0, minimum.y - hitboxMargin / 2.0, minimum.z - hitboxMargin / 2.0,
+                minimum.x + hitboxMargin / 2.0, minimum.y + hitboxMargin / 2.0, minimum.z + hitboxMargin / 2.0)
+                .expandTowards(maximum.subtract(minimum)).inflate(1.0);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(client.level, client.player, minimum, maximum, search, EntitySelector.CAN_BE_PICKED, hitboxMargin);
         return entityHit != null ? entityHit.getLocation() : maximum;
     }

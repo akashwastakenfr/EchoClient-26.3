@@ -101,7 +101,7 @@ public class TargetSelection implements MinecraftAccess {
         }
         LivingEntity nearest = null;
         double nearestDistanceSquared = Double.MAX_VALUE;
-        for (Entity entity : CLIENT.level.getEntities()) {
+        for (Entity entity : CLIENT.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || entity == CLIENT.player || !isValidTarget(living)) {
                 continue;
             }

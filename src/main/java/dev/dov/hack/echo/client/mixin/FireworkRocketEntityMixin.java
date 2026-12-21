@@ -20,12 +20,12 @@ public abstract class FireworkRocketEntityMixin extends Entity {
         super(type, world);
     }
 
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getRotationVector()Lnet/minecraft/world/phys/Vec3;"))
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getLookAngle()Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 wrapTickAtGetRotationVector(LivingEntity entity, Operation<Vec3> original) {
         if (entity != MinecraftAccess.CLIENT.player) {
             return original.call(entity);
         }
         RotationEvent rotation = RotationEvent.dispatch(RotationContext.MOVEMENT, entity.getYRot(), entity.getXRot());
-        return getRotationVector(rotation.getPitch(), rotation.getYaw());
+        return Vec3.directionFromRotation(rotation.getPitch(), rotation.getYaw());
     }
 }

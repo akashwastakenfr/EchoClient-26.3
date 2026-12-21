@@ -128,7 +128,7 @@ public final class EntityRaycasts implements MinecraftAccess {
         if (player == null || candidates == null || candidates.isEmpty()) {
             return null;
         }
-        return candidates.stream().min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
+        return candidates.stream().min(Comparator.comparingDouble((LivingEntity entity) -> player.distanceToSqr(entity))).orElse(null);
     }
 
     

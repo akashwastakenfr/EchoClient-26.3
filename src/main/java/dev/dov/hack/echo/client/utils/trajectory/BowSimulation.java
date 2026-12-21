@@ -32,7 +32,7 @@ public class BowSimulation extends ProjectileSimulation {
         float x = -Mth.sin((double) (yaw * radians)) * Mth.cos((double) (pitch * radians));
         float y = -Mth.sin((double) (pitch * radians));
         float z = Mth.cos((double) (yaw * radians)) * Mth.cos((double) (pitch * radians));
-        return new Vec3(x, y, z).normalize().multiply((double) speed);
+        return new Vec3(x, y, z).normalize().scale((double) speed);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class BowSimulation extends ProjectileSimulation {
             return;
         }
         position = end;
-        velocity = velocity.multiply(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
+        velocity = velocity.scale(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
         velocity = velocity.subtract(0.0, GRAVITY, 0.0);
     }
 

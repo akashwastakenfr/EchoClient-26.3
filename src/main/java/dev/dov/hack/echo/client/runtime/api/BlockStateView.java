@@ -15,6 +15,6 @@ public class BlockStateView {
     }
 
     public String getId() {
-        return BuiltInRegistries.BLOCK.getId(state.getBlock()).toString();
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
     }
 }

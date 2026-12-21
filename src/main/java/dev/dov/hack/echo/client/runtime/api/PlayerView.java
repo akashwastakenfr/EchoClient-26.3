@@ -55,7 +55,7 @@ public class PlayerView extends EntityView {
     public PlayerInventoryView getInventory() { return new PlayerInventoryView(player.getInventory()); }
 
     
-    public void swingHand(String hand) { player.swing(parseHand(hand)); }
+    public void swingHand(String hand) { player.swing(parseHand(hand), net.minecraft.world.item.component.SwingAnimation.DEFAULT, false); }
 
     
     public void setRotation(float yaw, float pitch) {

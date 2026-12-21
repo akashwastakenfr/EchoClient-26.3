@@ -168,7 +168,7 @@ public class TotemHand extends Module {
         float threshold = killable.getValue()
                 ? client.player.getHealth() + client.player.getAbsorptionAmount() : minDamage.getValue();
         if (crystals.getValue()) {
-            for (Entity entity : client.level.getEntities()) {
+            for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
                 if (!(entity instanceof EndCrystal)) continue;
                 if (client.player.distanceToSqr(entity) > CRYSTAL_RANGE * CRYSTAL_RANGE) continue;
                 if (ExplosionDamage.crystalDamage(client.player, entity.position()) >= threshold) return true;

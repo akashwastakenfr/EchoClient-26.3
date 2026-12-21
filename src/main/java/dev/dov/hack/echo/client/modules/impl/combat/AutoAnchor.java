@@ -596,7 +596,7 @@ public class AutoAnchor extends Module {
         if (support.equals(anchorPosition)) return null;
         if (!BlockRaycasts.intersectsBlock(effectiveYaw(), effectivePitch(), support)) return null;
         if (!rotations().isRotationReady() || !sentRayHits(support)) return null;
-        BlockPos position = support.offset(hit.getDirection());
+        BlockPos position = support.relative(hit.getDirection());
         if (position.equals(anchorPosition) || !BlockPlacement.isReplaceable(position)
                 || BlockPlacement.intersectsPlayer(position) || BlockPlacement.hasBlockingEntity(position)) return null;
         return new PlacementTarget(position, hit);
@@ -662,7 +662,7 @@ public class AutoAnchor extends Module {
         Vec3 direction = displacement.scale(1.0 / length);
         int steps = Math.min(Mth.ceil(length), 3);
         for (int step = 1; step <= steps; step++) {
-            BlockPos position = BlockPos.ofFloored(playerCenter.add(direction.scale(step * 0.95)));
+            BlockPos position = BlockPos.containing(playerCenter.add(direction.scale(step * 0.95)));
             if (position.equals(playerBlock) || position.equals(anchorPosition)
                     || Math.abs(position.getY() - playerBlock.getY()) > 1) continue;
             if (towardAnchor(position, playerCenter, towardAnchor)) candidates.add(position);
@@ -870,7 +870,7 @@ public class AutoAnchor extends Module {
         AABB block = new AABB(position);
         Vec3 eye = lastSentPosition.add(0.0, client.player.getEyeHeight(), 0.0);
         if (block.contains(eye)) return true;
-        Vec3 end = eye.add(client.player.getRotationVector(effectivePitch(), effectiveYaw()).multiply(client.player.blockInteractionRange()));
+        Vec3 end = eye.add(Vec3.directionFromRotation(effectivePitch(), effectiveYaw()).scale(client.player.blockInteractionRange()));
         return block.clip(eye, end).isPresent();
     }
 

@@ -144,7 +144,7 @@ public final class FullscreenEffects {
 
     private static void updateUniforms() {
         long address = uniformBuffer.mappedAddress();
-        NativeMemoryWrites.putMatrix4f(address, modelViewProjection.set(projection).mul(RenderSystem.getModelViewMatrix()));
+        NativeMemoryWrites.putMatrix4f(address, modelViewProjection.set(projection).mul(RenderSystem.getModelViewMatrixCopy()));
         NativeMemoryWrites.putFloat4(address + MATRIX_BYTES, SkyShaders.getPrimaryChannel(0), SkyShaders.getPrimaryChannel(1), SkyShaders.getPrimaryChannel(2), SkyShaders.getBrightness());
         NativeMemoryWrites.putFloat4(address + 80L, SkyShaders.getSecondaryChannel(0), SkyShaders.getSecondaryChannel(1), SkyShaders.getSecondaryChannel(2), SkyShaders.getStars());
         NativeMemoryWrites.putFloat4(address + 96L, elapsedTime, SkyShaders.getShaderMode(), 0.0F, 0.0F);

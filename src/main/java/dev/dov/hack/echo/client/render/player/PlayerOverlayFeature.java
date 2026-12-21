@@ -23,7 +23,7 @@ public class PlayerOverlayFeature extends RenderLayer<AvatarRenderState, PlayerM
     }
 
     @Override
-    public void render(PoseStack matrices, SubmitNodeCollector commands, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
+    public void submit(PoseStack matrices, SubmitNodeCollector commands, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
         boolean bypass = Freecam.isPerspectiveRefreshBypassed();
         ChinaHat chinaHat = ChinaHat.instance;
         if (!bypass && chinaHat == null) {

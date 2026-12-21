@@ -16,14 +16,14 @@ public final class FireworkSeeds {
         long seed = SEED_BASE;
         seed ^= player.getId() * ENTITY_MULTIPLIER;
         seed ^= shotIndex * SHOT_MULTIPLIER;
-        seed ^= ItemStack.hashCode(stack) * STACK_MULTIPLIER;
+        seed ^= ItemStack.hashItemAndComponents(stack) * STACK_MULTIPLIER;
         return seed;
     }
 
     public static long forRocket(FireworkRocketEntity rocket) {
         long seed = SEED_BASE;
         seed ^= rocket.getId() * ENTITY_MULTIPLIER;
-        seed ^= ItemStack.hashCode(rocket.getItem()) * STACK_MULTIPLIER;
+        seed ^= ItemStack.hashItemAndComponents(rocket.getItem()) * STACK_MULTIPLIER;
         return seed;
     }
 }

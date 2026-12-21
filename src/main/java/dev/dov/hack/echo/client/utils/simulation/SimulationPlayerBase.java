@@ -16,17 +16,12 @@ public abstract class SimulationPlayerBase extends ClientPlayerCopy {
     }
 
     @Override
-    public boolean canMoveVoluntarily() {
+    public boolean isEffectiveAi() {
         return true;
     }
 
     @Override
-    public boolean canActVoluntarily() {
-        return true;
-    }
-
-    @Override
-    protected boolean isControlledByMainPlayer() {
+    protected boolean isLocalClientAuthoritative() {
         return true;
     }
 
@@ -36,12 +31,12 @@ public abstract class SimulationPlayerBase extends ClientPlayerCopy {
     }
 
     @Override
-    protected Entity.MoveEffect getMoveEffect() {
-        return Entity.MoveEffect.NONE;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
-    protected void fall(double heightDifference, boolean onGround, BlockState landedState, BlockPos landedPosition) {
+    protected void checkFallDamage(double heightDifference, boolean onGround, BlockState landedState, BlockPos landedPosition) {
     }
 
     @Override
@@ -49,19 +44,19 @@ public abstract class SimulationPlayerBase extends ClientPlayerCopy {
     }
 
     @Override
-    public void emitGameEvent(Holder<GameEvent> event, Entity source) {
+    public void gameEvent(Holder<GameEvent> event, Entity source) {
     }
 
     @Override
-    public boolean clientDamage(DamageSource source) {
+    public boolean hurtClient(DamageSource source) {
         return false;
     }
 
     @Override
-    public void pushAwayFrom(Entity other) {
+    public void push(Entity other) {
     }
 
     @Override
-    protected void onSwimmingStart() {
+    protected void doWaterSplashEffect() {
     }
 }

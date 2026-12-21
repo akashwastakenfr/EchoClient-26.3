@@ -15,21 +15,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityTargetingMixin {
-    @Inject(method = "getRotationVec", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getViewVector", at = @At("HEAD"), cancellable = true)
     private void onGetRotationVecHead(float tickProgress, CallbackInfoReturnable<Vec3> callback) {
         if ((Object) this == MinecraftAccess.CLIENT.player) {
             Entity entity = (Entity) (Object) this;
             RotationEvent event = RotationEvent.dispatch(RotationContext.LOOK, entity.getViewYRot(tickProgress), entity.getViewXRot(tickProgress));
-            callback.setReturnValue(entity.getRotationVector(event.getPitch(), event.getYaw()));
+            callback.setReturnValue(Vec3.directionFromRotation(event.getPitch(), event.getYaw()));
         }
     }
 
-    @Inject(method = "getHeadRotationVector", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getHeadLookAngle", at = @At("HEAD"), cancellable = true)
     private void onGetHeadRotationVectorHead(CallbackInfoReturnable<Vec3> callback) {
         if ((Object) this == MinecraftAccess.CLIENT.player) {
             Entity entity = (Entity) (Object) this;
             RotationEvent event = RotationEvent.dispatch(RotationContext.LOOK, entity.getYHeadRot(), entity.getXRot());
-            callback.setReturnValue(entity.getRotationVector(event.getPitch(), event.getYaw()));
+            callback.setReturnValue(Vec3.directionFromRotation(event.getPitch(), event.getYaw()));
         }
     }
 

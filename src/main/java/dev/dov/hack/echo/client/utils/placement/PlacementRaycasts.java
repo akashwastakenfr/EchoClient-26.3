@@ -19,7 +19,7 @@ public final class PlacementRaycasts implements MinecraftAccess {
     }
 
     public static boolean hitsEntity(Vec3 start, Vec3 end) {
-        return ProjectileUtil.raycast(CLIENT.player, start, end, new AABB(start, end).inflate(1.0), Entity::canHit, start.distanceToSqr(end)) != null;
+        return ProjectileUtil.getEntityHitResult(CLIENT.player, start, end, new AABB(start, end).inflate(1.0), Entity::isPickable, start.distanceToSqr(end)) != null;
     }
 
     public static boolean facesEye(BlockHitResult hit, Vec3 eye) {

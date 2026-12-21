@@ -4,8 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.player.Player;
@@ -22,12 +25,13 @@ public final class CrossbowTrajectories {
             return Collections.emptyList();
         }
         ChargedProjectiles charged = crossbow.get(DataComponents.CHARGED_PROJECTILES);
-        List<ItemStack> projectiles = charged == null ? List.of() : charged.getItems();
+        List<ItemStack> projectiles = charged == null ? List.of() : charged.itemCopies().toList();
         int count = projectiles.isEmpty() ? 1 : projectiles.size();
         float spread = 0.0F;
-        var multishot = Minecraft.getInstance().level.registryAccess().getOptionalEntry(Enchantments.MULTISHOT);
+        Registry<Enchantment> enchantments = Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var multishot = enchantments.get(Enchantments.MULTISHOT);
         if (multishot.isPresent()) {
-            int level = EnchantmentHelper.getLevel(multishot.get(), crossbow);
+            int level = EnchantmentHelper.getItemEnchantmentLevel(multishot.get(), crossbow);
             if (level > 0) {
                 spread += (float) level * 10.0F;
             }

@@ -190,7 +190,22 @@ public class Displace extends Module {
     private float queuedYaw(LivingEntity target) {
         if (dynamic.getValue()) {
             BlockPos origin = target.blockPosition();
-            BlockPos hazard = BlockPos.findClosest(origin, HAZARD_HORIZONTAL_RANGE, HAZARD_VERTICAL_RANGE, pos -> isHazard(pos, origin.getY())).orElse(null);
+            BlockPos hazard = null;
+            double bestHazardDistance = Double.MAX_VALUE;
+            for (int dx = -HAZARD_HORIZONTAL_RANGE; dx <= HAZARD_HORIZONTAL_RANGE; dx++) {
+                for (int dz = -HAZARD_HORIZONTAL_RANGE; dz <= HAZARD_HORIZONTAL_RANGE; dz++) {
+                    if (Math.abs(dx) + Math.abs(dz) > HAZARD_HORIZONTAL_RANGE) continue;
+                    for (int dy = -HAZARD_VERTICAL_RANGE; dy <= HAZARD_VERTICAL_RANGE; dy++) {
+                        BlockPos candidate = origin.offset(dx, dy, dz);
+                        if (!isHazard(candidate, origin.getY())) continue;
+                        double distance = candidate.distSqr(origin);
+                        if (distance < bestHazardDistance) {
+                            bestHazardDistance = distance;
+                            hazard = candidate;
+                        }
+                    }
+                }
+            }
             if (hazard != null) {
                 Vec3 destination = Vec3.atCenterOf(hazard);
                 double x = destination.x - target.getX();
@@ -229,8 +244,8 @@ public class Displace extends Module {
 
     private boolean intersectsCrosshair(Entity target) {
         Vec3 eyes = client.player.getEyePosition(1.0F);
-        Vec3 look = client.player.getRotationVector(client.player.getXRot(), client.player.getYRot());
-        Vec3 end = eyes.add(look.multiply(AttackRangeProperties.getEffectiveMaxRange(client.player)));
+        Vec3 look = Vec3.directionFromRotation(client.player.getXRot(), client.player.getYRot());
+        Vec3 end = eyes.add(look.scale(AttackRangeProperties.getEffectiveMaxRange(client.player)));
         AABB box = target.getBoundingBox().inflate(target.getPickRadius());
         return box.contains(eyes) || box.clip(eyes, end).isPresent();
     }

@@ -7,6 +7,6 @@ public final class ClientWorldUpdates {
     }
 
     public static void setFixedTime(ClientLevel world, long time) {
-        world.setTimeFromServer(time, time, false);
+        world.setTimeFromServer(time);
     }
 }

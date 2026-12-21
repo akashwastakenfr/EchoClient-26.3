@@ -3,12 +3,11 @@ package dev.dov.hack.echo.client.mixin;
 import dev.dov.hack.echo.client.EchoClient;
 import dev.dov.hack.echo.client.modules.impl.render.ViewModel;
 import dev.dov.hack.echo.client.gfx.HandChamsRenderer;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.InteractionHand;
@@ -19,21 +18,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ItemInHandRenderer.class)
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class HeldItemRendererMixin {
-    @Inject(method = "renderItem(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/player/LocalPlayer;I)V", at = @At("HEAD"))
-    private void beginHandChams(float tickProgress, PoseStack matrices, SubmitNodeCollector queue, LocalPlayer player, int light, CallbackInfo callback) {
+    @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
+    private void beginHandChams(float tickProgress, PoseStack matrices, SubmitNodeCollector queue, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, CallbackInfo callback) {
         HandChamsRenderer.beginCapture();
     }
 
-    @Inject(method = "renderItem(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/player/LocalPlayer;I)V", at = @At("RETURN"))
-    private void finishHandChams(float tickProgress, PoseStack matrices, SubmitNodeCollector queue, LocalPlayer player, int light, CallbackInfo callback) {
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void finishHandChams(float tickProgress, PoseStack matrices, SubmitNodeCollector queue, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, CallbackInfo callback) {
         HandChamsRenderer.endCapture();
         HandChamsRenderer.flushCapturedOutlines();
     }
 
-    @Inject(method = "renderFirstPersonItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;push()V", shift = At.Shift.AFTER))
-    private void applyViewModelTransform(AbstractClientPlayer player, float tickProgress, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack matrices, SubmitNodeCollector queue, int light, CallbackInfo callback) {
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
+    private void applyViewModelTransform(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, float tickProgress, float pitch, InteractionHand hand, ItemStack stack, float equipProgress, PoseStack matrices, SubmitNodeCollector queue, int light, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
@@ -72,8 +71,8 @@ public class HeldItemRendererMixin {
         }
     }
 
-    @Inject(method = "applyEatOrDrinkTransformation(Lcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)V", at = @At("HEAD"), cancellable = true)
-    private void modifyEatingAnimation(PoseStack matrices, float tickProgress, HumanoidArm arm, ItemStack stack, Player player, CallbackInfo callback) {
+    @Inject(method = "applyEatTransform(Lcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/world/entity/HumanoidArm;FI)V", at = @At("HEAD"), cancellable = true)
+    private void modifyEatingAnimation(PoseStack matrices, float tickProgress, HumanoidArm arm, float useItemRemainingTicks, int useDuration, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
@@ -91,8 +90,8 @@ public class HeldItemRendererMixin {
         float strength = Mth.clamp(ViewModel.eatingBob.getValue(), 0.0F, 2.0F);
         if (!Mth.equal(strength, 1.0F)) {
             callback.cancel();
-            float remainingTicks = player.getUseItemRemainingTicks() - tickProgress + 1.0F;
-            float useFraction = remainingTicks / stack.getUseDuration(player);
+            float remainingTicks = useItemRemainingTicks - tickProgress + 1.0F;
+            float useFraction = useDuration <= 0 ? 1.0F : remainingTicks / useDuration;
             if (useFraction < 0.8F) {
                 float bob = Mth.abs(Mth.cos(remainingTicks / 4.0F * (float) Math.PI) * 0.1F) * strength;
                 matrices.translate(0.0F, bob, 0.0F);

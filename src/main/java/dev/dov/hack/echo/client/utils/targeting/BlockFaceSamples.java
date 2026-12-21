@@ -64,7 +64,7 @@ public final class BlockFaceSamples implements MinecraftAccess {
         if (direction.lengthSqr() < 1.0E-8) {
             return true;
         }
-        Vec3 end = start.add(direction.normalize().multiply(CLIENT.player.blockInteractionRange()));
+        Vec3 end = start.add(direction.normalize().scale(CLIENT.player.blockInteractionRange()));
         BlockHitResult hit = CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
         return hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(expectedBlock);
     }

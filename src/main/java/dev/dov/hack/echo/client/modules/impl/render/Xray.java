@@ -132,9 +132,9 @@ public class Xray extends Module {
         if (world == null) {
             return false;
         }
-        BlockPos.Mutable neighbor = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
         for (Direction side : NEIGHBORS) {
-            if (Block.shouldDrawSide(state, world.getBlockState(neighbor.set(position, side)), side)) {
+            if (Block.shouldRenderFace(state, world.getBlockState(neighbor.setWithOffset(position, side)), side)) {
                 return true;
             }
         }

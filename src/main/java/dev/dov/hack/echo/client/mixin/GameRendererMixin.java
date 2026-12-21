@@ -78,7 +78,7 @@ public abstract class GameRendererMixin implements Platform.RenderLoop {
 
     @Override
     public void renderGuiWithoutFog() {
-        guiRenderer.render(fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
+        guiRenderer.render();
     }
 
     @Unique

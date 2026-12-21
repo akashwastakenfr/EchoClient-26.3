@@ -13,6 +13,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
@@ -52,7 +53,7 @@ public final class PlacementWorldQueries implements MinecraftAccess {
         if (result.consumesAction() && swing && result instanceof InteractionResult.Success success) {
             InteractionResult.SwingSource source = success.swingSource();
             if (source == InteractionResult.SwingSource.PREDICTED || source == InteractionResult.SwingSource.SERVER_ONLY) {
-                CLIENT.player.swing(InteractionHand.MAIN_HAND);
+                CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
         }
         return result;
@@ -106,7 +107,7 @@ public final class PlacementWorldQueries implements MinecraftAccess {
             return null;
         }
         BlockHitResult blockHit = (BlockHitResult) target;
-        return blockHit.getBlockPos().offset(blockHit.getDirection());
+        return blockHit.getBlockPos().relative(blockHit.getDirection());
     }
 
     public static boolean isReplaceable(BlockPos position) {
@@ -133,6 +134,6 @@ public final class PlacementWorldQueries implements MinecraftAccess {
         }
         BlockPlaceContext context = new BlockPlaceContext(CLIENT.player, InteractionHand.MAIN_HAND, stack, hit);
         BlockState state = blockItem.getBlock().getStateForPlacement(context);
-        return state != null && CLIENT.level.canPlace(state, context.getClickedPos(), CollisionContext.placementContext(CLIENT.player));
+        return state != null && state.canSurvive(CLIENT.level, context.getClickedPos()) && CLIENT.level.isUnobstructed(state, context.getClickedPos(), CollisionContext.placementContext(CLIENT.player));
     }
 }

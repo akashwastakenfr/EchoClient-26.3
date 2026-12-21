@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 public record PlacementBounds(int minX, int maxX, int minZ, int maxZ, int minY, int maxY) {
     public static PlacementBounds around(LivingEntity entity, Vec3 offset, Predicate<BlockPos> replaceable) {
-        AABB box = entity.getBoundingBox().move(offset).contract(1.0E-4);
+        AABB box = entity.getBoundingBox().move(offset).deflate(1.0E-4);
         int minX = Mth.floor(box.minX);
         int maxX = Mth.floor(box.maxX);
         int minZ = Mth.floor(box.minZ);
@@ -19,7 +19,7 @@ public record PlacementBounds(int minX, int maxX, int minZ, int maxZ, int minY, 
     }
 
     public static PlacementBounds atCenter(LivingEntity entity, Vec3 offset, Predicate<BlockPos> replaceable) {
-        AABB box = entity.getBoundingBox().move(offset).contract(1.0E-4);
+        AABB box = entity.getBoundingBox().move(offset).deflate(1.0E-4);
         BlockPos center = BlockPos.containing(entity.position().add(offset));
         int minY = supportLevel(center.getX(), center.getX(), center.getZ(), center.getZ(), center.getY(), replaceable);
         return new PlacementBounds(center.getX(), center.getX(), center.getZ(), center.getZ(), minY, Mth.floor(minY + box.getYsize()));

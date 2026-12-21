@@ -9,14 +9,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(DeltaTracker.Dynamic.class)
+@Mixin(DeltaTracker.Timer.class)
 public class RenderTickCounterDynamicMixin implements Platform.TickControl {
-    @Shadow private float dynamicDeltaTicks;
+    @Shadow private float deltaTicks;
     @Unique private float echo$tickSpeedMultiplier = 1.0F;
 
-    @Inject(method = "beginRenderTick(J)I", at = @At(value = "FIELD", target = "Lnet/minecraft/client/DeltaTracker$Timer;lastTimeMillis:J", ordinal = 1))
+    @Inject(method = "advanceGameTime(J)I", at = @At("RETURN"))
     private void scaleFrameDuration(long timeMillis, CallbackInfoReturnable<Integer> callback) {
-        dynamicDeltaTicks *= getTickSpeedMultiplier();
+        float multiplier = getTickSpeedMultiplier();
+        if (multiplier != 1.0F) {
+            deltaTicks *= multiplier;
+        }
     }
 
     @Override

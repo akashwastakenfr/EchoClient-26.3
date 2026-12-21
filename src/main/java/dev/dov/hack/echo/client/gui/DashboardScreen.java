@@ -4,7 +4,7 @@ import dev.dov.hack.echo.client.EchoClient;
 import dev.dov.hack.echo.client.event.EventBus;
 import dev.dov.hack.echo.client.gui.dashboard.DashboardController;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -52,7 +52,7 @@ public final class DashboardScreen extends ClientScreen {
 
     
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float tickDelta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
         DashboardController.INSTANCE.mouseMoved(toUiX(mouseX), toUiY(mouseY));
     }
 
@@ -113,7 +113,7 @@ public final class DashboardScreen extends ClientScreen {
 
     
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

@@ -11,6 +11,6 @@ public final class ChatHudMessages implements MinecraftAccess {
         if (CLIENT.gui == null) {
             return;
         }
-        CLIENT.gui.hud.getChat().addMessage(message);
+        CLIENT.gui.hud.getChat().addClientSystemMessage(message);
     }
 }

@@ -50,7 +50,7 @@ public class CrossbowArrowSimulation extends ProjectileSimulation {
             return;
         }
         position = end;
-        velocity = velocity.multiply(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
+        velocity = velocity.scale(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
         velocity = velocity.subtract(0.0, GRAVITY, 0.0);
     }
 

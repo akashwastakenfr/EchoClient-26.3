@@ -10,6 +10,6 @@ public abstract class ClientPlayerCopy extends RemotePlayer {
     }
 
     protected final void refreshWaterState() {
-        this.updateWaterState();
+        this.updateFluidInteraction();
     }
 }

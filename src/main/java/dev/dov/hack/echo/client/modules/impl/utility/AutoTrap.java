@@ -1,5 +1,7 @@
 package dev.dov.hack.echo.client.modules.impl.utility;
 
+
+import net.minecraft.world.item.component.SwingAnimation;
 import dev.dov.hack.echo.client.init.CatalogText;
 import dev.dov.hack.echo.client.event.Subscribe;
 import dev.dov.hack.echo.client.event.input.HotbarKeyEvent;
@@ -301,7 +303,7 @@ public class AutoTrap extends Module {
         }
         InteractionResult result = client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.PREDICTED) {
-            client.player.swing(InteractionHand.MAIN_HAND);
+            client.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         }
     }
 
@@ -340,7 +342,7 @@ public class AutoTrap extends Module {
         }
         BlockHitResult expected = plan.target().hitResult();
         Vec3 eye = client.player.getEyePosition(1.0F);
-        Vec3 end = eye.add(rotationVector(rotation.yaw(), rotation.pitch()).multiply(client.player.blockInteractionRange()));
+        Vec3 end = eye.add(rotationVector(rotation.yaw(), rotation.pitch()).scale(client.player.blockInteractionRange()));
         if (plan.ignoreInterveningBlocks()) {
             return new AABB(expected.getBlockPos()).inflate(1.0E-4).clip(eye, end).isPresent() ? expected : null;
         }
@@ -449,7 +451,7 @@ public class AutoTrap extends Module {
     private LivingEntity findTarget() {
         List<LivingEntity> candidates = client.level.getEntitiesOfClass(LivingEntity.class, client.player.getBoundingBox().inflate(targetRange()), entity -> entity != client.player && entity.isAlive() && TargetSelection.isValidTarget(entity)
                         && isStationaryTarget(entity));
-        LivingEntity closest = candidates.stream().min(Comparator.comparingDouble(client.player::squaredDistanceTo)).orElse(null);
+        LivingEntity closest = candidates.stream().min(Comparator.comparingDouble(entity -> client.player.distanceToSqr(entity))).orElse(null);
         return TargetSelection.resolveTarget(closest);
     }
 
@@ -462,7 +464,7 @@ public class AutoTrap extends Module {
     }
 
     private static boolean isWebbed(LivingEntity entity) {
-        return BlockPos.stream(entity.getBoundingBox().contract(1.0E-4))
+        return BlockPos.betweenClosedStream(entity.getBoundingBox().deflate(1.0E-4))
                 .anyMatch(position -> client.level.getBlockState(position).getBlock() == Blocks.COBWEB);
     }
 

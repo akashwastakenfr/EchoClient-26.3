@@ -122,7 +122,7 @@ public class Criticals extends Module {
         Vec3 eyePosition = client.player.getEyePosition();
         String[] controlState = SpearReach.readSharedControlState();
         double range = client.player.entityInteractionRange();
-        for (Entity entity : client.level.getEntities()) {
+        for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
             if (controlState == null) {
                 if (entity == client.player) continue;
                 if (!(entity instanceof LivingEntity)) continue;
@@ -221,9 +221,9 @@ public class Criticals extends Module {
             sendPackets = mode.isSelected(VANILLA);
         }
         if (sendPackets) {
-            client.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+            client.player.connection.send(new ServerboundMovePlayerPacket.Pos(
                     client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), false, false));
-            client.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+            client.player.connection.send(new ServerboundMovePlayerPacket.Pos(
                     client.player.getX(), client.player.getY() + 0.1, client.player.getZ(), false, false));
         }
     }

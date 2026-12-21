@@ -17,6 +17,6 @@ public class TipTapShowKeyStateMixin {
 
     @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isPressed()Z", remap = true), remap = false, require = 0)
     private boolean redirectDisplayedKeyState(KeyMapping binding) {
-        return EchoClient.eventsDisabled ? binding.isDown() : KeyStateOverrides.isDown(binding);
+        return EchoClient.eventsDisabled ? binding.isDown() : KeyStateOverrides.isPressed(binding);
     }
 }

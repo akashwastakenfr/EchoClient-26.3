@@ -11,7 +11,7 @@ import dev.dov.hack.echo.client.gfx.sampler.Sampler;
 import dev.dov.hack.echo.client.gfx.sampler.SamplerInfo;
 import dev.dov.hack.echo.client.gfx.texture.Texture;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureAccess;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureLayout;
 import dev.dov.hack.echo.client.gfx.texture.TextureView;
@@ -45,7 +45,7 @@ public final class ComputeBackdropEffect implements BackdropPass {
 
     private void allocateMipTexture(int width, int height) {
         mipTexture = device.createTexture(TextureInfo.builder().width(width).height(height)
-                .format(GpuFormat.RGBA8Unorm).usage(3).mipCount(maximumPasses + 1).build());
+                .format(TextureFormat.RGBA8Unorm).usage(3).mipCount(maximumPasses + 1).build());
     }
 
     @Override

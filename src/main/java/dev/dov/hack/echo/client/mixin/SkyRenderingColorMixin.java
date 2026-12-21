@@ -7,7 +7,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.util.ARGB;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,17 +16,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SkyRenderer.class)
 public class SkyRenderingColorMixin {
-    @Inject(method = "updateRenderState", at = @At("TAIL"))
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void onUpdateRenderStateTail(ClientLevel world, float tickProgress, Camera camera, SkyRenderState state, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
                 && EchoClient.ModuleManager != null) {
             Ambience ambience = (Ambience) EchoClient.ModuleManager.findFeature(Ambience.class);
             if (ambience != null && ambience.isEnabled() && Ambience.isFogColorEnabled()) {
-                state.skyColor = ARGB.color(Ambience.getFogRed(), Ambience.getFogGreen(), Ambience.getFogBlue());
+                state.skyColor = new Vector3f(
+                        Ambience.getFogRed() / 255.0F,
+                        Ambience.getFogGreen() / 255.0F,
+                        Ambience.getFogBlue() / 255.0F);
                 if (Ambience.isGradientEnabled()) {
-                    state.sunriseAndSunsetColor = ARGB.color(255, Ambience.getGradientRed(), Ambience.getGradientGreen(), Ambience.getGradientBlue());
+                    state.sunriseAndSunsetColor = new Vector4f(
+                            Ambience.getGradientRed() / 255.0F,
+                            Ambience.getGradientGreen() / 255.0F,
+                            Ambience.getGradientBlue() / 255.0F,
+                            1.0F);
                 } else {
-                    state.sunriseAndSunsetColor = 0;
+                    state.sunriseAndSunsetColor = new Vector4f(0.0F, 0.0F, 0.0F, 0.0F);
                 }
                 state.shouldRenderDarkDisc = false;
             }

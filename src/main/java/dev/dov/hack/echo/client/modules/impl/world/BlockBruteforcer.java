@@ -1,5 +1,7 @@
 package dev.dov.hack.echo.client.modules.impl.world;
 
+
+import net.minecraft.world.item.component.SwingAnimation;
 import dev.dov.hack.echo.client.init.CatalogSettings;
 import dev.dov.hack.echo.client.init.CatalogText;
 import dev.dov.hack.echo.client.event.Subscribe;
@@ -175,7 +177,7 @@ public class BlockBruteforcer extends Module {
                 client.getConnection().send(new ServerboundPlayerActionPacket(
                         ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, position, Direction.UP));
             }
-            client.player.swing(InteractionHand.MAIN_HAND);
+            client.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         }
     }
 

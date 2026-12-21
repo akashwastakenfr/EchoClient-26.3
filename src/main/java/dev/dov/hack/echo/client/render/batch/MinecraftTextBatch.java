@@ -7,7 +7,7 @@ import dev.dov.hack.echo.client.render.NativeMemoryWrites;
 
 import dev.dov.hack.echo.client.render.batch.RenderBatch;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.textures.GpuFormat;
+import com.mojang.renderpearl.api.GpuFormat;
 import dev.dov.hack.echo.client.gfx.buffer.Buffer;
 import dev.dov.hack.echo.client.gfx.buffer.BufferAccess;
 import dev.dov.hack.echo.client.gfx.buffer.BufferInfo;
@@ -165,7 +165,7 @@ public class MinecraftTextBatch implements RenderBatch {
             if (texture != null) textureRuns.add(texture);
             runStarts.add(firstInstance + pendingCount);
         }
-        int monochrome = (gpuTex != null && gpuTex.texture().getFormat() == GpuFormat.RED8) ? 1 : 0;
+        int monochrome = (gpuTex != null && gpuTex.texture().getFormat() == GpuFormat.R8_UNORM) ? 1 : 0;
         long address = instances.mappedAddress() + (long) (firstInstance + pendingCount) * STRIDE;
         float minX = glyphField(GLYPH_MIN_X, glyph), minY = glyphField(GLYPH_MIN_Y, glyph);
         float maxX = glyphField(GLYPH_MAX_X, glyph), maxY = glyphField(GLYPH_MAX_Y, glyph);

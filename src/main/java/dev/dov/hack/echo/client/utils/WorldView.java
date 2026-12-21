@@ -31,7 +31,7 @@ public class WorldView {
     
     public EntityView[] getEntities() {
         ArrayList<EntityView> result = new ArrayList<>();
-        for (Entity entity : world.getEntities()) {
+        for (Entity entity : world.entitiesForRendering()) {
             result.add(new EntityView(entity));
         }
         return result.toArray(new EntityView[0]);

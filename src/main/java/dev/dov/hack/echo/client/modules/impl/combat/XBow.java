@@ -250,7 +250,7 @@ public class XBow extends Module {
         }
         if (place.isSelected(placeOption) && !hasCrossbow(findStepSlot(SHOOT))) return;
         supportBlockPosition = null;
-        targetHitPosition = Vec3.add(target, 0.5, 0.35, 0.5);
+        targetHitPosition = new Vec3(target.getX() + 0.5, target.getY() + 0.35, target.getZ() + 0.5);
         if (place.isSelected(placeOption2)) {
             if (findStepSlot(FIRE) == -1) return;
             if (!findAdjacentFirePosition(target, eye, reachSquared)
@@ -278,7 +278,7 @@ public class XBow extends Module {
         }
         if (bestDirection == null) return false;
         supportBlockPosition = target.relative(bestDirection);
-        targetHitPosition = Vec3.add(target, 0.5 + bestDirection.getStepX() * 0.3, 0.35, 0.5 + bestDirection.getStepZ() * 0.3);
+        targetHitPosition = new Vec3(target.getX() + 0.5 + bestDirection.getStepX() * 0.3, target.getY() + 0.35, target.getZ() + 0.5 + bestDirection.getStepZ() * 0.3);
         return true;
     }
 
@@ -288,7 +288,7 @@ public class XBow extends Module {
         Vec3 direction = delta.scale(1.0 / distance);
         Set<BlockPos> visited = new HashSet<>();
         for (double along = distance; along > 0.0; along -= SEARCH_STEP) {
-            BlockPos candidate = BlockPos.ofFloored(eye.add(direction.scale(along)));
+            BlockPos candidate = BlockPos.containing(eye.add(direction.scale(along)));
             if (tryFirePosition(candidate, target, eye, reachSquared, visited)
                     || tryFirePosition(candidate.below(), target, eye, reachSquared, visited)) return true;
         }
@@ -380,7 +380,7 @@ public class XBow extends Module {
             if (!fireBounds.contains(start) && fireBounds.clip(start, end).isEmpty()) return false;
         }
         MinecartTNT cart = findCart(targetBlockPosition);
-        return cart != null && cart.getBoundingBox().contract(CART_INSET).raycast(start, end).isPresent();
+        return cart != null && cart.getBoundingBox().deflate(CART_INSET).clip(start, end).isPresent();
     }
 
     private MinecartTNT findCart(BlockPos position) {

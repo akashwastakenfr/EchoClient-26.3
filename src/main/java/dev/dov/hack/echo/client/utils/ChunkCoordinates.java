@@ -7,10 +7,10 @@ public final class ChunkCoordinates {
     }
 
     public static int getX(ChunkPos chunk) {
-        return chunk.getX();
+        return chunk.x();
     }
 
     public static int getZ(ChunkPos chunk) {
-        return chunk.getZ();
+        return chunk.z();
     }
 }

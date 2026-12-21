@@ -25,7 +25,7 @@ public class Transactions extends Module {
 
     private static void logTransaction(PacketReceiveEvent event) {
         int parameter = ((ClientboundPingPacket) event.getPacket()).getId();
-        Component message = Component.translationArg(Concat.sequences(TRANSACTION_PREFIX, Concat.integer(parameter)).toString());
+        Component message = Component.literal(Concat.sequences(TRANSACTION_PREFIX, Concat.integer(parameter)).toString());
         ChatHudMessages.addMessage(message);
     }
 

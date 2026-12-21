@@ -30,7 +30,7 @@ public abstract class ClientWorldMixin extends Level {
     @Inject(method = "resetChunkColor", at = @At("RETURN"))
     void onResetChunkColorReturn(ChunkPos position, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
-            LevelChunk chunk = getChunk(position.getX(), position.getZ());
+            LevelChunk chunk = getChunk(position.x(), position.z());
             new ChunkLoadEvent(chunk).post();
         }
     }

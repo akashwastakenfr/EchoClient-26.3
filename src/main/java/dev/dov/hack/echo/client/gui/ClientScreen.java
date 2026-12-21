@@ -2,7 +2,7 @@ package dev.dov.hack.echo.client.gui;
 
 import dev.dov.hack.echo.client.render.ui.GuiDimensions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -14,12 +14,15 @@ public abstract class ClientScreen extends Screen {
 
     
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float tickDelta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
     }
 
-    
     @Override
-    public void renderInGameBackground(GuiGraphics context) {
+    protected void extractBlurredBackground(GuiGraphicsExtractor context) {
+    }
+
+    @Override
+    public void extractTransparentBackground(GuiGraphicsExtractor context) {
     }
 
     

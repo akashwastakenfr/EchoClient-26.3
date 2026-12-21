@@ -99,7 +99,7 @@ public class ItemESP extends Module {
         int borderColor = 0xFF000000;
         float borderWidth = 0.5f;
 
-        for (Entity entity : client.level.getEntities()) {
+        for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
             if (!(entity instanceof ItemEntity item)) continue;
             ItemStack stack = item.getItem();
             if (stack.isEmpty()) continue;
@@ -208,7 +208,7 @@ public class ItemESP extends Module {
         } else {
             Registry<Item> registry = whitelist.getRegistry();
             Objects.requireNonNull(registry);
-            previewItems = selected.stream().map(registry::get).filter(Objects::nonNull)
+            previewItems = selected.stream().map(registry::getValue).filter(Objects::nonNull)
                     .limit(PREVIEW_LIMIT).map(ItemStack::new).toList();
         }
         return previewItems;

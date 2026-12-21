@@ -76,7 +76,7 @@ public enum InputKey {
                 default -> DISPLAY_MOUSE_PREFIX + (ordinal() - MOUSE_LEFT.ordinal() + 1);
             };
         }
-        return normalizeDisplayLabel(InputConstants.Type.KEYBOARD.getOrCreate(code).getLocalizedText().getString());
+        return normalizeDisplayLabel(InputConstants.Type.KEYBOARD.getOrCreate(code).getDisplayName().getString());
     }
 
     private static String normalizeDisplayLabel(String text) {

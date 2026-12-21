@@ -92,7 +92,7 @@ public final class Piercing extends Module {
         }
         LocalPlayer player = client.player;
         Vec3 eye = player.getEyePosition(1.0F);
-        return new PiercingRay(player, eye, eye.add(player.getViewVector(1.0F).multiply(attackRayLength(player))));
+        return new PiercingRay(player, eye, eye.add(player.getViewVector(1.0F).scale(attackRayLength(player))));
     }
 
     private double attackRayLength(LocalPlayer player) {
@@ -126,7 +126,7 @@ public final class Piercing extends Module {
         }
         LocalPlayer player = client.player;
         Vec3 eye = player.getEyePosition(1.0F);
-        Vec3 end = eye.add(player.getViewVector(1.0F).multiply(player.blockInteractionRange()));
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
         return new PiercingRay(player, eye, end);
     }
 
@@ -150,7 +150,8 @@ public final class Piercing extends Module {
             if (ray.start().distanceToSqr(position) > maximumDistanceSquared) {
                 continue;
             }
-            if (!ray.player().entityInteractionRange().isWithinRange(ray.player(), position)) {
+            double interactionRange = ray.player().entityInteractionRange();
+            if (ray.start().distanceToSqr(position) > interactionRange * interactionRange) {
                 continue;
             }
             targets.add(new PiercingTarget(living, position));

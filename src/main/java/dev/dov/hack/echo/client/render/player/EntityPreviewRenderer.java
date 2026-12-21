@@ -33,14 +33,15 @@ public final class EntityPreviewRenderer {
     public static GpuTextureView render(EntityRenderState state, int width, int height, float scale, Vector3f translation, Quaternionf rotation) {
         GuiEntityRenderer renderer = renderer();
         var element = new GuiEntityRenderState(state, translation, rotation, null, 0, 0, width, height, scale, null);
-        renderer.render(element, new GuiRenderState(), 1);
+        Minecraft client = Minecraft.getInstance();
+        renderer.prepare(element, new GuiRenderState(), client.gameRenderer.featureRenderDispatcher(), 1);
         return ((SpecialGuiElementRendererAccessor) renderer).getTextureView();
     }
 
     private static GuiEntityRenderer renderer() {
         if (renderer == null) {
             Minecraft client = Minecraft.getInstance();
-            renderer = new GuiEntityRenderer(client.gameRenderer.renderBuffers().bufferSource(), client.getEntityRenderDispatcher());
+            renderer = new GuiEntityRenderer(client.getEntityRenderDispatcher());
         }
         return renderer;
     }

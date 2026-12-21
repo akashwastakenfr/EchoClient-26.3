@@ -310,7 +310,7 @@ public class AutoCart extends Module {
             mayStart = !mayStart && (place.isSelected(placeOption) || place.isSelected(placeOption2)
                     || place.isSelected(placeOption3));
         }
-        Iterator<Entity> entities = client.level.getEntities().iterator();
+        Iterator<Entity> entities = client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true).iterator();
         if (controlState != null) {
             boolean continueScan = entities.hasNext();
             while (continueScan) continueScan = ((AbstractArrow) entities.next()).isOnFire();
@@ -377,7 +377,7 @@ public class AutoCart extends Module {
         if (place.isSelected(placeOption3)) {
             if (findProtectionSlot() == -1) return false;
             Vec3 towardRail = Vec3.atCenterOf(railPosition).subtract(client.player.position());
-            BlockPos protection = client.player.blockPosition().offset(Direction.getApproximateNearest(towardRail.x, 0.0, towardRail.z));
+            BlockPos protection = client.player.blockPosition().relative(Direction.getApproximateNearest(towardRail.x, 0.0, towardRail.z));
             if (!protection.equals(railPosition) && PlacementWorldQueries.isReplaceable(protection)
                     && !PlacementWorldQueries.intersectsPlayer(protection)
                     && !PlacementWorldQueries.hasBlockingEntity(protection)

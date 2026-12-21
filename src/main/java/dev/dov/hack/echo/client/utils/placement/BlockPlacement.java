@@ -15,6 +15,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
@@ -80,7 +81,7 @@ public class BlockPlacement {
         if (result.consumesAction() && swing && result instanceof InteractionResult.Success success) {
             InteractionResult.SwingSource source = success.swingSource();
             if (source == InteractionResult.SwingSource.PREDICTED || source == InteractionResult.SwingSource.SERVER_ONLY) {
-                CLIENT.player.swing(InteractionHand.MAIN_HAND);
+                CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
         }
         return result;
@@ -134,7 +135,7 @@ public class BlockPlacement {
             return null;
         }
         BlockHitResult blockHit = (BlockHitResult) target;
-        return blockHit.getBlockPos().offset(blockHit.getDirection());
+        return blockHit.getBlockPos().relative(blockHit.getDirection());
     }
 
     public static boolean isReplaceable(BlockPos position) {
@@ -161,7 +162,7 @@ public class BlockPlacement {
         }
         BlockPlaceContext context = new BlockPlaceContext(CLIENT.player, InteractionHand.MAIN_HAND, stack, hit);
         BlockState state = blockItem.getBlock().getStateForPlacement(context);
-        return state != null && CLIENT.level.canPlace(state, context.getClickedPos(), CollisionContext.placementContext(CLIENT.player));
+        return state != null && state.canSurvive(CLIENT.level, context.getClickedPos()) && CLIENT.level.isUnobstructed(state, context.getClickedPos(), CollisionContext.placementContext(CLIENT.player));
     }
 
     public static PlacementTarget find(BlockPos position, boolean requireVisible) {
@@ -225,7 +226,7 @@ public class BlockPlacement {
     }
 
     private static boolean hitsEntity(Vec3 start, Vec3 end) {
-        return ProjectileUtil.raycast(CLIENT.player, start, end, new AABB(start, end).inflate(1.0), Entity::canHit, start.distanceToSqr(end)) != null;
+        return ProjectileUtil.getEntityHitResult(CLIENT.player, start, end, new AABB(start, end).inflate(1.0), Entity::isPickable, start.distanceToSqr(end)) != null;
     }
 
     public static boolean hasSupport(BlockPos position) {

@@ -1,0 +1,13 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const f = 'C:/Users/akash/EchoClient-26.3/src/main/java/dev/dov/hack/echo/client/mixin/InGameHudMixin.java';
+let t = readFileSync(f, 'utf8');
+t = t.replace('import net.minecraft.client.gui.GuiGraphics;', 'import net.minecraft.client.gui.GuiGraphicsExtractor;');
+t = t.replace(/GuiGraphics context/g, 'GuiGraphicsExtractor context');
+t = t.replace('@Inject(method = "render", at = @At("HEAD"), cancellable = true)', '@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)');
+t = t.replace('@Inject(method = "renderHotbar",', '@Inject(method = "extractHotbarAndDecorations",');
+t = t.replace('@Inject(method = "renderVignetteOverlay",', '@Inject(method = "extractVignette",');
+t = t.replace('@Inject(method = "renderNauseaOverlay",', '@Inject(method = "extractConfusionOverlay",');
+t = t.replace('@Inject(method = "renderSpyglassOverlay",', '@Inject(method = "extractSpyglassOverlay",');
+t = t.replace('@Inject(method = "renderPortalOverlay",', '@Inject(method = "extractPortalOverlay",');
+writeFileSync(f, t);
+console.log('updated');

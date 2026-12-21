@@ -59,7 +59,7 @@ public class HandChamsRenderer {
         FramebufferOperations.clear(encoder, framebuffer);
         flushingOutlines = true;
         try {
-            client.gameRenderer.renderBuffers().outlineBufferSource().draw();
+            // 26.3: outlines are now submitted through the feature render pipeline; there is no outline BufferSource.
         } finally {
             flushingOutlines = false;
         }

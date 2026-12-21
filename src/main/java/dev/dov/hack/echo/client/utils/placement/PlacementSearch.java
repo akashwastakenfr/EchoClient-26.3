@@ -33,13 +33,13 @@ public abstract class PlacementSearch implements MinecraftAccess {
     public List<PlacementFilter> planPredicted(LivingEntity target, Vec3 displacement) {
         Vec3 direction = new Vec3(displacement.x, 0.0, displacement.z).normalize();
         double pathLength = displacement.horizontalDistance();
-        AABB original = target.getBoundingBox().contract(1.0E-4);
+        AABB original = target.getBoundingBox().deflate(1.0E-4);
         int supportY = PlacementBounds.around(target, Vec3.ZERO, PlacementWorldQueries::isReplaceable).minY();
         Vec3 playerPosition = CLIENT.player.position();
         List<BlockPos> candidates = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (double distance = 0.25; distance <= pathLength + 5.0; distance += 0.25) {
-            List<BlockPos> frontier = newlyCoveredCells(original, original.offset(direction.scale(distance)), supportY);
+            List<BlockPos> frontier = newlyCoveredCells(original, original.move(direction.scale(distance)), supportY);
             BlockPos obstruction = frontier.stream().filter(position -> !PlacementWorldQueries.isReplaceable(position))
                     .findFirst().orElse(null);
             if (obstruction != null) {

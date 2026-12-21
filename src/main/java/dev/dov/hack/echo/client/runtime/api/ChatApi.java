@@ -20,6 +20,6 @@ public class ChatApi extends ScriptableObject {
         Component message = Component.literal(Context.toString(arguments[0]));
         Minecraft client = Minecraft.getInstance();
         if (client.gui == null) return;
-        client.gui.hud.getChat().addMessage(message);
+        client.gui.hud.getChat().addClientSystemMessage(message);
     }
 }

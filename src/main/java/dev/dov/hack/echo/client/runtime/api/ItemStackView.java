@@ -30,7 +30,7 @@ public class ItemStackView {
     }
 
     public String getId() {
-        return BuiltInRegistries.ITEM.getId(stack.getItem()).toString();
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     public String getLore() {

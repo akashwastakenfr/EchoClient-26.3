@@ -5,7 +5,7 @@ import dev.dov.hack.echo.client.gfx.buffer.BufferInfo;
 import dev.dov.hack.echo.client.gfx.command.TransferPass;
 import dev.dov.hack.echo.client.gfx.device.RenderDevice;
 import dev.dov.hack.echo.client.gfx.texture.Texture;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo;
 import dev.dov.hack.echo.client.gfx.texture.TextureView;
 import java.nio.ByteBuffer;
@@ -53,7 +53,7 @@ public final class ImageDecoder {
     
     public static TextureView uploadRgba(RenderDevice device, ByteBuffer pixels, int width, int height) {
         Texture texture = device.createTexture(TextureInfo.builder()
-                .width(width).height(height).format(GpuFormat.RGBA8Unorm).usage(5).build());
+                .width(width).height(height).format(TextureFormat.RGBA8Unorm).usage(5).build());
         long byteCount = (long) width * height * 4L;
         Buffer staging = device.createBuffer(BufferInfo.builder()
                 .usage(4).size(byteCount).mapped(true).build());

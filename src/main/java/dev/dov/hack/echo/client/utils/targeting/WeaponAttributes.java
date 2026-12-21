@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 
 public final class WeaponAttributes implements MinecraftAccess {
     private static int lastSwingTick = -1;
@@ -97,6 +98,6 @@ public final class WeaponAttributes implements MinecraftAccess {
             return;
         }
         ((ClientPlayerInteractionManagerAccessor) CLIENT.gameMode).invokeAttackWithPiercingWeapon(weapon);
-        CLIENT.player.swing(InteractionHand.MAIN_HAND);
+        CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
     }
 }

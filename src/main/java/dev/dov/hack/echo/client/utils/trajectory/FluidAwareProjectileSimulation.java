@@ -29,7 +29,7 @@ public class FluidAwareProjectileSimulation extends ProjectileSimulation {
             return;
         }
         velocity = velocity.subtract(0.0, GRAVITY, 0.0);
-        velocity = velocity.multiply(isSubmergedInWater() ? (double) WATER_DRAG : (double) AIR_DRAG);
+        velocity = velocity.scale(isSubmergedInWater() ? (double) WATER_DRAG : (double) AIR_DRAG);
         Vec3 end = position.add(velocity);
         updateLeftOwner(end);
         BlockHitResult blockHit = raycastBlocks(position, end, collisionSource());

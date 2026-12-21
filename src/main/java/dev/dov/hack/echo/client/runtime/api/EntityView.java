@@ -47,7 +47,7 @@ public class EntityView {
     }
 
     public String getTypeId() {
-        return BuiltInRegistries.ENTITY_TYPE.getId(entity.getType()).toString();
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 
     public boolean hasCustomName() {

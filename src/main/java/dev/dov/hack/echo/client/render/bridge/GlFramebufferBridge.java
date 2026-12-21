@@ -1,6 +1,6 @@
 package dev.dov.hack.echo.client.render.bridge;
 
-import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.renderpearl.backend.opengl.GlConst;
 import dev.dov.hack.echo.client.gfx.opengl.GlFramebufferAccess;
 import net.minecraft.client.Minecraft;
 

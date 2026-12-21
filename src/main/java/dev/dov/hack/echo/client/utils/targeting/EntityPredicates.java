@@ -71,7 +71,7 @@ public class EntityPredicates {
             return false;
         }
         direction = direction.normalize();
-        Vec3 facing = player.getRotationVector(0.0F, player.getYHeadRot());
+        Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYHeadRot());
         double angle = Math.acos(Mth.clamp(direction.dot(facing), -1.0, 1.0));
 
         BlocksAttacks blocking = player.getActiveItem().get(DataComponents.BLOCKS_ATTACKS);

@@ -94,7 +94,7 @@ public final class AntiTrapTargeting {
             entityRayLength = Math.sqrt(maximumDistanceSquared);
         }
         Vec3 entityRayEnd = eye.add(look.scale(entityRayLength));
-        AABB searchBox = player.getBoundingBox().stretch(look.scale(entityRayLength)).expand(1.0, 1.0, 1.0);
+        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(entityRayLength)).inflate(1.0, 1.0, 1.0);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, eye, entityRayEnd, searchBox, entity -> EntitySelector.CAN_BE_PICKED.test(entity) && !blockedTypes.test(entity.getType()), maximumDistanceSquared);
         if (entityHit != null && entityHit.getLocation().distanceToSqr(eye) < maximumDistanceSquared) {
             return limitToReach(entityHit, eye, entityReach);

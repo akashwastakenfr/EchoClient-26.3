@@ -1,5 +1,7 @@
 package dev.dov.hack.echo.client.modules.impl.world;
 
+
+import net.minecraft.world.item.component.SwingAnimation;
 import dev.dov.hack.echo.client.init.CatalogSettings;
 import dev.dov.hack.echo.client.init.CatalogText;
 import dev.dov.hack.echo.client.event.Subscribe;
@@ -64,7 +66,7 @@ public class Tunneler extends Module {
             }
             if (client.gameMode != null) {
                 if (client.gameMode.continueDestroyBlock(position, side)) {
-                    client.player.swing(InteractionHand.MAIN_HAND);
+                    client.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                     breakingBlock = true;
                 } else {
                     breakingBlock = false;

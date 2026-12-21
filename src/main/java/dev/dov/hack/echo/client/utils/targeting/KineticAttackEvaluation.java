@@ -48,7 +48,7 @@ public final class KineticAttackEvaluation {
 
     private static List<AttackEvaluation> evaluateContacts(LivingEntity attacker, KineticWeapon weapon, int activeTicks, AttackRange range, EntityQueryCache cache, Vec3 direction, double attackerSpeed, float speedScale) {
         double attackDamage = attacker.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-        long time = attacker.level().getTime();
+        long time = attacker.level().getGameTime();
         Collection<EntityHitResult> contacts = KineticCollisionQueries.collectHits(attacker, range);
         List<AttackEvaluation> results = new ArrayList<>();
         for (EntityHitResult contact : contacts) {

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 
 public class AttributeMine extends Module {
     private BlockPos lastTarget;
@@ -81,7 +82,7 @@ public class AttributeMine extends Module {
         for (int slot = 0; slot < 9; ++slot) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;
-            int level = EnchantmentHelper.getLevel(efficiency.get(), stack);
+            int level = EnchantmentHelper.getItemEnchantmentLevel(efficiency.get(), stack);
             if (level > bestLevel) {
                 bestLevel = level;
                 bestSlot = slot;

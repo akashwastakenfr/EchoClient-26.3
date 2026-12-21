@@ -11,18 +11,17 @@ public final class AttackRangeProperties {
     }
 
     public static AttackRange getAttackRange(LivingEntity entity, ItemStack stack) {
-        return entity.entityAttackRange();
+        return entity.getAttackRangeWith(stack == null ? ItemStack.EMPTY : stack);
     }
 
     public static double getEffectiveMaxRange(Player player) {
-        return player.entityInteractionRange();
+        return getAttackRange(player, player.getWeaponItem()).effectiveMaxRange(player);
     }
 
     public static boolean isWithinRange(Player player, Vec3 point) {
         if (player == null || point == null) {
             return false;
         }
-        double range = player.entityInteractionRange();
-        return player.distanceToSqr(point) <= range * range;
+        return getAttackRange(player, player.getWeaponItem()).isInRange(player, point);
     }
 }

@@ -38,6 +38,7 @@ import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -216,11 +217,12 @@ public class Backtrack extends Module {
         if (packet instanceof ClientboundMoveEntityPacket relative && relative.hasPosition() && client.level != null) {
             Entity entity = relative.getEntity(client.level);
             if (entity != null && entity.getId() == trackedTarget.getId()) {
-                serverTargetPosition = new Vec3(
-                        Packets.applyRelativeDelta(serverTargetPosition.x, relative.getXa()), Packets.applyRelativeDelta(serverTargetPosition.y, relative.getYa()), Packets.applyRelativeDelta(serverTargetPosition.z, relative.getZa()));
+                VecDeltaCodec codec = new VecDeltaCodec();
+                codec.setBase(serverTargetPosition);
+                serverTargetPosition = relative.getPositionDelta().decode(codec).endPosition();
             }
         } else if (packet instanceof ClientboundEntityPositionSyncPacket position && position.id() == trackedTarget.getId()) {
-            serverTargetPosition = position.values().position();
+            serverTargetPosition = position.position().endPosition();
         } else if (packet instanceof ClientboundTeleportEntityPacket teleport && teleport.id() == trackedTarget.getId()) {
             Vec3 position = teleport.change().position();
             serverTargetPosition = new Vec3(

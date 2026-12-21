@@ -20,7 +20,7 @@ import java.util.OptionalInt;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererMixin implements Platform.GuiLoop {
-    @Shadow @Final private GuiRenderState state;
+    @Shadow @Final private GuiRenderState renderState;
     @Unique private boolean echo$mainGuiPass;
     @Unique private boolean echo$pendingHud;
     @Unique private boolean echo$drawHudBeforeBlur;
@@ -58,7 +58,7 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
         return screen == null && !MinecraftRenderState.hasOverlay();
     }
 
-    @Inject(method = "render(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;prepare()V"))
+    @Inject(method = "render()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;prepare()V"))
     private void prepareHudPass(CallbackInfo callback) {
         echo$pendingHud = false;
         echo$drawHudBeforeBlur = false;
@@ -77,13 +77,13 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
             } else {
                 echo$pendingHud = true;
                 if (!echo$shouldDeferHud()) {
-                    echo$drawHudBeforeBlur = ((Platform.GuiState) state).prepareScreenBlurLayer();
+                    echo$drawHudBeforeBlur = ((Platform.GuiState) renderState).prepareScreenBlurLayer();
                 }
             }
         }
     }
 
-    @WrapOperation(method = "renderPreparedDraws", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderBlur()V"))
+    @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;processBlurEffect()V"))
     private void renderHudAtBlur(GameRenderer renderer, Operation<Void> original) {
         if (echo$drawHudBeforeBlur) {
             echo$drawHudBeforeBlur = false;
@@ -95,7 +95,7 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
                 echo$renderHud(false);
             }
         }
-        if (!((Platform.GuiState) state).isScreenBlurLayerInstalled()) {
+        if (!((Platform.GuiState) renderState).isScreenBlurLayerInstalled()) {
             original.call(renderer);
             if (echo$mirrorDraws) {
                 EchoClient.externalRenderer.framebufferBlur().applyBlur();
@@ -103,16 +103,16 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
         }
     }
 
-    @WrapOperation(method = "renderPreparedDraws", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/pipeline/RenderTarget;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lcom/mojang/renderpearl/api/buffers/GpuBuffer;Lcom/mojang/renderpearl/api/vertex/VertexFormat$IndexType;II)V", ordinal = 1))
-    private void mirrorGuiDraw(GuiRenderer renderer, Supplier<String> label, RenderTarget target, GpuBufferSlice dynamicTransforms, GpuBufferSlice fog, GpuBuffer indices, VertexFormat.IndexType indexType, int start, int end, Operation<Void> original) {
-        original.call(renderer, label, target, dynamicTransforms, fog, indices, indexType, start, end);
+    @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDrawRange(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/pipeline/RenderTarget;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;II)V", ordinal = 1))
+    private void mirrorGuiDraw(GuiRenderer renderer, Supplier<String> label, RenderTarget target, GpuBufferSlice dynamicTransforms, int start, int end, Operation<Void> original) {
+        original.call(renderer, label, target, dynamicTransforms, start, end);
         if (echo$mirrorDraws) {
             RenderTarget overlay = EchoClient.externalRenderer.framebufferBlur().framebuffer();
-            original.call(renderer, label, overlay, dynamicTransforms, fog, indices, indexType, start, end);
+            original.call(renderer, label, overlay, dynamicTransforms, start, end);
         }
     }
 
-    @Inject(method = "render(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;renderPreparedDraws(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
+    @Inject(method = "render()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;draw()V", shift = At.Shift.AFTER))
     private void finishPendingHud(CallbackInfo callback) {
         if (echo$pendingHud) {
             echo$pendingHud = false;
@@ -148,7 +148,7 @@ public abstract class GuiRendererMixin implements Platform.GuiLoop {
         Minecraft client = Minecraft.getInstance();
         int mouseX = (int) client.mouseHandler.getScaledXPos(client.getWindow());
         int mouseY = (int) client.mouseHandler.getScaledYPos(client.getWindow());
-        GuiGraphics drawContext = new GuiGraphics(client, state, mouseX, mouseY);
+        GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(client, renderState, mouseX, mouseY);
         UiRenderer renderer = EchoClient.uiRenderer;
         new HudRenderEvent(new PoseStack(), client.getDeltaTracker().getGameTimeDeltaPartialTick(true), DrawContextAdapter.wrap(drawContext), renderer, renderer.backdropTexture).post();
     }

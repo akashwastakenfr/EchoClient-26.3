@@ -111,7 +111,7 @@ public class PlayerESP extends Module {
         boolean drawHealth = leftHealth || rightHealth || bottomHealth;
         int borderColor = 0xff000000;
         float stroke = 0.5f;
-        for (Entity entity : client.level.getEntities()) {
+        for (Entity entity : client.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class), client.player.getBoundingBox().inflate(512.0), e -> true)) {
             if (!(entity instanceof Player player)) {
                 continue;
             }

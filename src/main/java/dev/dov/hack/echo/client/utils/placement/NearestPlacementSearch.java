@@ -40,7 +40,7 @@ public class NearestPlacementSearch extends PlacementSearch {
         sides.removeAll(column);
         sides.sort(farthest);
         top.sort(farthest);
-        List<BlockPos> below = sides.stream().map(BlockPos::down).filter(PlacementWorldQueries::isReplaceable).toList();
+        List<BlockPos> below = sides.stream().map(BlockPos::below).filter(PlacementWorldQueries::isReplaceable).toList();
         List<PlacementFilter> result = new ArrayList<>();
         append(result, sides, PlacementStackPredicates.WALL_ITEMS);
         append(result, below, PlacementStackPredicates.WALL_ITEMS);
@@ -53,7 +53,7 @@ public class NearestPlacementSearch extends PlacementSearch {
 
     private static List<BlockPos> supportColumn(PlacementBounds bounds, Vec3 eye) {
         return perimeter(bounds).stream()
-                .map(base -> IntStream.rangeClosed(bounds.minY(), bounds.aboveTop()).mapToObj(base::withY)
+                .map(base -> IntStream.rangeClosed(bounds.minY(), bounds.aboveTop()).mapToObj(y -> base.atY(y))
                         .filter(PlacementWorldQueries::isReplaceable).toList())
                 .filter(column -> !column.isEmpty())
                 .filter(column -> column.stream().noneMatch(PlacementWorldQueries::hasBlockingEntity))

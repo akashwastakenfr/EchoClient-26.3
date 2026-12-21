@@ -254,7 +254,7 @@ public class MLG extends Module {
         if (hit.getDirection() != Direction.UP) {
             return point;
         }
-        Vec3 forward = client.player.getRotationVector(0.0F, client.player.getYRot());
+        Vec3 forward = Vec3.directionFromRotation(0.0F, client.player.getYRot());
         BlockPos block = hit.getBlockPos();
         double x = Mth.clamp(point.x + forward.x * 0.3, block.getX() + 0.05, block.getX() + 0.95);
         double z = Mth.clamp(point.z + forward.z * 0.3, block.getZ() + 0.05, block.getZ() + 0.95);

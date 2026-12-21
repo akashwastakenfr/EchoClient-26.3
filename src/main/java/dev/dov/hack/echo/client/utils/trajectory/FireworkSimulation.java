@@ -40,7 +40,7 @@ public class FireworkSimulation {
         double z = Mth.lerp((double) tickDelta, player.zo, player.getZ());
         position = new Vec3(x, y, z);
         velocity = FireworkTrajectoryMath.applyDivergence(rotated, FireworkSeeds.forShot(player, stack, shotIndex))
-                .multiply((double) LAUNCH_SPEED);
+                .scale((double) LAUNCH_SPEED);
         Vec3 playerVelocity = player.getDeltaMovement();
         velocity = velocity.add(playerVelocity.x, player.onGround() ? 0.0 : playerVelocity.y, playerVelocity.z);
         source = player;

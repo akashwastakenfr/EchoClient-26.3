@@ -13,6 +13,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 
 public class AutoTool extends Module {
     private static BooleanSetting switchBack;
@@ -80,7 +81,7 @@ public class AutoTool extends Module {
         if (speed > 1.0f) {
             var efficiency = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.EFFICIENCY);
             if (efficiency.isPresent()) {
-                int level = EnchantmentHelper.getLevel(efficiency.get(), stack);
+                int level = EnchantmentHelper.getItemEnchantmentLevel(efficiency.get(), stack);
                 if (level > 0) {
                     speed += level * level + 1;
                 }

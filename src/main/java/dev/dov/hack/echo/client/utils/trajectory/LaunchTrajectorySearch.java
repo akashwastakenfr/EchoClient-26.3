@@ -188,7 +188,7 @@ public final class LaunchTrajectorySearch implements MinecraftAccess {
 
     private static boolean isPathClear(Vec3 origin, Vec3 inheritedVelocity, LaunchCandidate candidate, int launchDelay) {
         Vec3 velocity = LaunchTrajectoryMath.direction(candidate.yaw(), candidate.pitch()).scale(1.5).add(inheritedVelocity);
-        Vec3 end = origin.add(velocity.multiply(Math.max(1, candidate.meanHitTick() - launchDelay)));
+        Vec3 end = origin.add(velocity.scale(Math.max(1, candidate.meanHitTick() - launchDelay)));
         return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CLIENT.player)).getType() == HitResult.Type.MISS;
     }
 

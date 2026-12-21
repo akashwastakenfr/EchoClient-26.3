@@ -28,7 +28,7 @@ public class ThrownProjectileSimulation extends ProjectileSimulation {
         }
         boolean inFluid = !Minecraft.getInstance().level.getFluidState(BlockPos.containing(position)).isEmpty();
         velocity = velocity.subtract(0.0, GRAVITY, 0.0);
-        velocity = velocity.multiply(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
+        velocity = velocity.scale(inFluid ? (double) FLUID_DRAG : (double) AIR_DRAG);
         Vec3 end = position.add(velocity);
         updateLeftOwner(end);
         BlockHitResult blockHit = raycastBlocks(position, end, collisionSource());

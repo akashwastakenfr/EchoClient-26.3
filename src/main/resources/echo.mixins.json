@@ -15,6 +15,7 @@
     "accessor.HandledScreenAccessor",
     "accessor.InputAccessor",
     "accessor.EntityAccessor",
+    "accessor.GuiGraphicsExtractorAccessor",
     "accessor.FireworkRocketEntityAccessor",
     "accessor.KeyBindingAccessor",
     "accessor.LivingEntityAccessor",

@@ -13,6 +13,6 @@ public final class ProjectileLaunchMath {
         float y = -Mth.sin((double) (pitch * ((float) Math.PI / 180)));
         float z = Mth.cos((double) (yaw * ((float) Math.PI / 180)))
                 * Mth.cos((double) (pitch * ((float) Math.PI / 180)));
-        return new Vec3((double) x, (double) y, (double) z).normalize().multiply((double) speed);
+        return new Vec3((double) x, (double) y, (double) z).normalize().scale((double) speed);
     }
 }

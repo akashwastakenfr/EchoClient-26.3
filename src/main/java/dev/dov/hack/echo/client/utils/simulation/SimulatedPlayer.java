@@ -108,17 +108,17 @@ public class SimulatedPlayer extends SimulationPlayerBase {
     }
 
     @Override
-    public boolean hasStatusEffect(Holder<MobEffect> effect) {
+    public boolean hasEffect(Holder<MobEffect> effect) {
         return sourcePlayer != null && sourcePlayer.hasEffect(effect);
     }
 
     @Override
-    public MobEffectInstance getStatusEffect(Holder<MobEffect> effect) {
+    public MobEffectInstance getEffect(Holder<MobEffect> effect) {
         return sourcePlayer == null ? null : sourcePlayer.getEffect(effect);
     }
 
     @Override
-    public Collection<MobEffectInstance> getStatusEffects() {
+    public Collection<MobEffectInstance> getActiveEffects() {
         return sourcePlayer == null ? List.of() : sourcePlayer.getActiveEffects();
     }
 }

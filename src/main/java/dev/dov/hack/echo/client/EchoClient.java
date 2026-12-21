@@ -111,7 +111,7 @@ public class EchoClient implements ModInitializer, SimpleSynchronousResourceRelo
 
     
     @Override
-    public void reload(ResourceManager resources) {
+    public void onResourceManagerReload(ResourceManager resources) {
         boolean firstInitialization = uiRenderer == null;
         ensureRenderResources();
         if (!firstInitialization) {

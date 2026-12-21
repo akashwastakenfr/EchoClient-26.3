@@ -1,9 +1,9 @@
-package dev.dov.hack.echo.client.gfx.opengl;import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
+package dev.dov.hack.echo.client.gfx.opengl;import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
 
 public final class OpenGlTextureFormats {
     private OpenGlTextureFormats() {}
 
-    public static int internalFormat(GpuFormat format) {
+    public static int internalFormat(TextureFormat format) {
         return switch (format) {
             case Depth32Float -> 36012;
             case Depth32FloatStencil8 -> 36013;
@@ -15,20 +15,20 @@ public final class OpenGlTextureFormats {
         };
     }
 
-    public static GpuFormat fromInternalFormat(int internalFormat) {
+    public static TextureFormat fromInternalFormat(int internalFormat) {
         return switch (internalFormat) {
-            case 32856 -> GpuFormat.RGBA8Unorm;
-            case 33190, 33191 -> GpuFormat.Depth24UnormX8;
-            case 34836 -> GpuFormat.RGBA32Float;
-            case 35056 -> GpuFormat.Depth24UnormStencil8;
-            case 36012 -> GpuFormat.Depth32Float;
-            case 36013 -> GpuFormat.Depth32FloatStencil8;
-            case 36214 -> GpuFormat.RGBA16Uint;
+            case 32856 -> TextureFormat.RGBA8Unorm;
+            case 33190, 33191 -> TextureFormat.Depth24UnormX8;
+            case 34836 -> TextureFormat.RGBA32Float;
+            case 35056 -> TextureFormat.Depth24UnormStencil8;
+            case 36012 -> TextureFormat.Depth32Float;
+            case 36013 -> TextureFormat.Depth32FloatStencil8;
+            case 36214 -> TextureFormat.RGBA16Uint;
             default -> throw new IllegalArgumentException("Unsupported GL internal format: " + internalFormat);
         };
     }
 
-    public static int pixelFormat(GpuFormat format) {
+    public static int pixelFormat(TextureFormat format) {
         return switch (format) {
             case Depth32Float, Depth24UnormX8 -> 6402;
             case Depth32FloatStencil8, Depth24UnormStencil8 -> 34041;
@@ -38,7 +38,7 @@ public final class OpenGlTextureFormats {
         };
     }
 
-    public static int pixelType(GpuFormat format) {
+    public static int pixelType(TextureFormat format) {
         return switch (format) {
             case Depth32Float, RGBA32Float -> 5126;
             case Depth32FloatStencil8 -> 36269;
