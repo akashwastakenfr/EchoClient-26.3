@@ -26,5 +26,5 @@
     "fabric-api": ">=0.170.0+26.3",
     "java": ">=25"
   },
-  "icon": "EchoLogo.png"
+  "icon": "echologo.png"
 }
