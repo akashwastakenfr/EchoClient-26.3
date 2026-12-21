@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
-    @Inject(method = "applyFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lorg/joml/Vector4f;", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "setupFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;", at = @At("RETURN"), cancellable = true)
     private void onApplyFogReturn(Camera camera, int viewDistance, DeltaTracker tickCounter, float skyDarkness, ClientLevel world, CallbackInfoReturnable<Vector4f> callback) {
         if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT.player != null
                 && MinecraftAccess.CLIENT.level != null && EchoClient.ModuleManager != null) {
@@ -31,7 +31,7 @@ public abstract class FogRendererMixin {
         }
     }
 
-    @ModifyArgs(method = "applyFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lorg/joml/Vector4f;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V"))
+    @ModifyArgs(method = "setupFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V"))
     private void modifyArgumentsOfApplyFogAtApplyFog(Args arguments) {
         if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT.player != null
                 && MinecraftAccess.CLIENT.level != null && EchoClient.ModuleManager != null) {

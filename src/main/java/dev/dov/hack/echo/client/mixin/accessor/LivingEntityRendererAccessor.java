@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(LivingEntityRenderer.class)
 public interface LivingEntityRendererAccessor {
-    @Invoker("addFeature")
-    boolean invokeAddFeature(RenderLayer<?, ?> feature);
+    @Invoker("addLayer")
+    boolean invokeAddLayer(RenderLayer<?, ?> feature);
 }

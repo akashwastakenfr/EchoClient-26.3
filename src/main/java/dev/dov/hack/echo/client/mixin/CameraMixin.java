@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-    @Shadow protected abstract void setPos(Vec3 position);
+    @Shadow protected abstract void setPosition(Vec3 position);
     @Shadow protected abstract void setRotation(float yaw, float pitch);
 
     @Inject(method = "update", at = @At("RETURN"), cancellable = true)
@@ -29,7 +29,7 @@ public abstract class CameraMixin {
                     return;
                 }
                 setRotation(freecam.getCameraYaw(), freecam.getCameraPitch());
-                setPos(position);
+                setPosition(position);
             }
         }
     }

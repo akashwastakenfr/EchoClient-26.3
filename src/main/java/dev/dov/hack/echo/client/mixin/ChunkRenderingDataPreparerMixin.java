@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(SectionOcclusionGraph.class)
 public class ChunkRenderingDataPreparerMixin {
-    @ModifyVariable(method = "updateSectionOcclusionGraph", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private boolean modifyUpdateSectionOcclusionGraph(boolean cullChunks) {
         if (EchoClient.eventsDisabled) {
             return cullChunks;

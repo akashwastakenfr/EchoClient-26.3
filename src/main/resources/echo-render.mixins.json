@@ -3,10 +3,6 @@
   "minVersion": "0.8.7",
   "package": "dev.dov.hack.echo.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": [
-    "MinecraftLegacyDialogMixin",
-    "NarratorLegacyDialogMixin",
-    "WindowLegacyDialogMixin"
-  ],
+  "client": [],
   "injectors": { "defaultRequire": 1 }
 }

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Options.class)
 public class GameOptionsMixin {
-    @Inject(method = "setPerspective", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setCameraType", at = @At("HEAD"), cancellable = true)
     private void onSetPerspectiveHead(CameraType perspective, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             PerspectiveEvent event = new PerspectiveEvent(perspective);

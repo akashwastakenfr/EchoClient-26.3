@@ -28,48 +28,52 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererMixin implements Platform.RenderLoop {
     @Shadow @Final private FogRenderer fogRenderer;
     @Shadow @Final private GuiRenderer guiRenderer;
-    @Shadow protected abstract void bobView(PoseStack matrices, float tickProgress);
-    @Shadow protected abstract void tiltViewWhenHurt(PoseStack matrices, float tickProgress);
+    @Shadow protected abstract void bobView(net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, PoseStack matrices);
+    @Shadow protected abstract void bobHurt(net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState, PoseStack matrices);
 
-    @Inject(method = "renderWorld(Lnet/minecraft/client/DeltaTracker;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;swap(Ljava/lang/String;)V", ordinal = 0))
-    private void captureProjection(DeltaTracker ticks, CallbackInfo callback, @Local(ordinal = 0) Matrix4f projection) {
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", ordinal = 0))
+    private void captureProjection(CallbackInfo callback, @Local(ordinal = 0) Matrix4f projection) {
         FullscreenEffects.captureProjection(projection);
     }
 
-    @Inject(method = "renderWorld(Lnet/minecraft/client/DeltaTracker;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;swap(Ljava/lang/String;)V", ordinal = 2))
-    private void renderWorldOverlays(DeltaTracker ticks, CallbackInfo callback, @Local(ordinal = 0) float tickProgress, @Local(ordinal = 0) Matrix4f projection, @Local(ordinal = 1) Matrix4f view, @Local PoseStack matrices) {
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZZ)V", shift = At.Shift.BEFORE))
+    private void renderWorldOverlays(CallbackInfo callback, @Local(ordinal = 0) Matrix4f projection, @Local PoseStack matrices) {
         if (!EchoClient.eventsDisabled && EchoClient.worldRenderer != null && EchoClient.commandEncoder != null) {
             Minecraft client = Minecraft.getInstance();
             Camera camera = MinecraftRenderState.getCamera(Minecraft.getInstance());
+            net.minecraft.client.renderer.state.GameRenderState renderState = ((GameRenderer) (Object) this).gameRenderState();
+            net.minecraft.client.renderer.state.level.LevelRenderState levelState = renderState.levelRenderState;
+            Matrix4f view = new Matrix4f(levelState.cameraRenderState.viewRotationMatrix);
+            float tickProgress = levelState.worldPartialTicks;
             RenderSystem.getModelViewStack().pushMatrix().mul(view);
             PoseStack viewEffects = new PoseStack();
-            echo$applyViewEffects(viewEffects, tickProgress);
+            echo$applyViewEffects(viewEffects, levelState.cameraRenderState);
             RenderSystem.getModelViewStack().mul(viewEffects.last().pose().invert());
             WorldRenderContext context = EchoClient.worldRenderer;
             context.setMatrices(view, projection);
             context.beginFrame();
-            new WorldRenderEvent(matrices, tickProgress, ticks.getGameTimeDeltaTicks(), camera, (GameRenderer) (Object) this, projection, view, client.levelRenderer, context).post();
+            new WorldRenderEvent(matrices, tickProgress, client.getDeltaTracker().getGameTimeDeltaTicks(), camera, (GameRenderer) (Object) this, projection, view, client.levelRenderer, context).post();
             context.flush();
             RenderSystem.getModelViewStack().popMatrix();
         }
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;drawEntityOutlinesFramebuffer()V"))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;blitEntityOutline()V"))
     private void prepareEntityOutlines(CallbackInfo callback) {
         ((Platform.SceneBuffer) Minecraft.getInstance().levelRenderer).updateOutlineFramebufferCancellation();
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"))
     private void beginMainGuiPass(CallbackInfo callback) {
         ((Platform.GuiLoop) guiRenderer).setMainGuiPass(true);
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))
     private void endMainGuiPass(CallbackInfo callback) {
         ((Platform.GuiLoop) guiRenderer).setMainGuiPass(false);
     }
 
-    @Inject(method = "onResized", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "resize", at = @At("HEAD"), cancellable = true)
     private void deferResizeWhileOverlayPresent(int width, int height, CallbackInfo callback) {
         if (Minecraft.getInstance() != null && MinecraftRenderState.getOverlay() != null) {
             callback.cancel();
@@ -82,10 +86,10 @@ public abstract class GameRendererMixin implements Platform.RenderLoop {
     }
 
     @Unique
-    private void echo$applyViewEffects(PoseStack matrices, float tickProgress) {
-        tiltViewWhenHurt(matrices, tickProgress);
+    private void echo$applyViewEffects(PoseStack matrices, net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
+        bobHurt(cameraRenderState, matrices);
         if (Minecraft.getInstance().options.bobView().get()) {
-            bobView(matrices, tickProgress);
+            bobView(cameraRenderState, matrices);
         }
     }
 }

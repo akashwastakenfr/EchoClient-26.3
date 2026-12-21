@@ -33,7 +33,7 @@ public abstract class EntityTargetingMixin {
         }
     }
 
-    @Inject(method = "changeLookDirection", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void onChangeLookDirectionHead(double cursorDeltaX, double cursorDeltaY, CallbackInfo callback) {
         if ((Object) this == MinecraftAccess.CLIENT.player && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
             Freecam freecam = (Freecam) EchoClient.ModuleManager.findFeature(Freecam.class);

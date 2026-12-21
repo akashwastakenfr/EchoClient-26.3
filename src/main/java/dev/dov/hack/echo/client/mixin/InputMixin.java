@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ClientInput.class)
 public class InputMixin {
-    @Shadow protected Vec2 movementVector;
+    @Shadow protected Vec2 moveVector;
 
-    @Inject(method = "hasForwardMovement", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "hasForwardImpulse", at = @At("HEAD"), cancellable = true)
     private void allowOmnidirectionalSprint(CallbackInfoReturnable<Boolean> callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -22,7 +22,7 @@ public class InputMixin {
         if (EchoClient.ModuleManager != null) {
             Sprint sprint = (Sprint) EchoClient.ModuleManager.findFeature(Sprint.class);
             if (sprint != null && sprint.isOmniEnabled()) {
-                callback.setReturnValue(movementVector.lengthSquared() > 1.0E-5F);
+                callback.setReturnValue(moveVector.lengthSquared() > 1.0E-5F);
             }
         }
     }

@@ -41,11 +41,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Minecraft.class)
 public class MinecraftClientMixin {
-    @Shadow @Nullable public ClientLevel world;
-    @Shadow public HitResult crosshairTarget;
+    @Shadow @Nullable public ClientLevel level;
+    @Shadow public HitResult hitResult;
     @Shadow public LocalPlayer player;
     @Shadow @Final public Options options;
-    @Shadow @Nullable public MultiPlayerGameMode interactionManager;
+    @Shadow @Nullable public MultiPlayerGameMode gameMode;
     @Unique private ClientLevel echo$lastNotifiedWorld;
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
@@ -53,8 +53,8 @@ public class MinecraftClientMixin {
         if (EchoClient.eventsDisabled) {
             return;
         }
-        if (!EchoClient.eventsDisabled && world != null && player != null && world != echo$lastNotifiedWorld) {
-            echo$lastNotifiedWorld = world;
+        if (!EchoClient.eventsDisabled && level != null && player != null && level != echo$lastNotifiedWorld) {
+            echo$lastNotifiedWorld = level;
             new WorldTickContextEvent().post();
         }
         ClientTickEvent event = new ClientTickEvent();
@@ -64,14 +64,14 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "renderFrame", at = @At("HEAD"))
     private void beforeFrame(boolean tick, CallbackInfo callback) {
         if (Minecraft.getInstance().level != null) {
             EventBus.post(new FrameStartEvent());
         }
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "renderFrame", at = @At("TAIL"))
     private void presentRenderBackend(boolean tick, CallbackInfo callback) {
         if (EchoClient.externalRenderer != null) {
             EchoClient.externalRenderer.endFrame();
@@ -86,7 +86,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;runTasks()V", shift = At.Shift.BEFORE))
+    @Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;extract(Lnet/minecraft/client/DeltaTracker;Z)V", shift = At.Shift.BEFORE))
     private void beforeRenderTasks(boolean tick, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -94,14 +94,14 @@ public class MinecraftClientMixin {
         new RenderTickEvent().post();
     }
 
-    @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void beforeAttackAttempt(CallbackInfoReturnable<Boolean> callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
         if (player != null) {
-            Entity target = crosshairTarget != null && crosshairTarget.getType() == HitResult.Type.ENTITY
-                    ? ((EntityHitResult) crosshairTarget).getEntity() : null;
+            Entity target = hitResult != null && hitResult.getType() == HitResult.Type.ENTITY
+                    ? ((EntityHitResult) hitResult).getEntity() : null;
             AttackAttemptEvent event = new AttackAttemptEvent(player, target);
             event.post();
             if (event.cancelled) {
@@ -111,7 +111,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "handleBlockBreaking", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     public void beforeBlockBreaking(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -123,7 +123,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Redirect(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))
+    @Redirect(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))
     private boolean queryUsingItem(LocalPlayer queriedPlayer) {
         boolean usingItem = queriedPlayer.isUsingItem();
         if (EchoClient.eventsDisabled) {
@@ -132,18 +132,18 @@ public class MinecraftClientMixin {
         UsingItemQueryEvent event = new UsingItemQueryEvent(usingItem);
         event.post();
         if (usingItem && !event.isUsingItem() && !options.keyUse.isDown()) {
-            interactionManager.releaseUsingItem(queriedPlayer);
+            gameMode.releaseUsingItem(queriedPlayer);
         }
         return event.isUsingItem();
     }
 
-    @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void beforeItemUse(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
         if (player != null) {
-            ItemUseEvent.Pre event = new ItemUseEvent.Pre(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), crosshairTarget);
+            ItemUseEvent.Pre event = new ItemUseEvent.Pre(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), hitResult);
             event.post();
             if (event.cancelled) {
                 callback.cancel();
@@ -151,13 +151,13 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "doItemUse", at = @At("RETURN"))
+    @Inject(method = "startUseItem", at = @At("RETURN"))
     private void afterItemUse(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
         }
         if (player != null) {
-            new ItemUseEvent.Post(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), crosshairTarget).post();
+            new ItemUseEvent.Post(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), hitResult).post();
         }
     }
 
@@ -168,7 +168,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setScreenAndShow", at = @At("HEAD"), cancellable = true)
     private void beforeScreenChange(Screen screen, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -180,7 +180,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;handleInputEvents()V", shift = At.Shift.BEFORE))
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;handleKeybinds()V", shift = At.Shift.BEFORE))
     private void beforeInputEvents(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -188,7 +188,7 @@ public class MinecraftClientMixin {
         new HandleInputEvent.Pre().post();
     }
 
-    @Inject(method = "handleInputEvents", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleKeybinds", at = @At("HEAD"), cancellable = true)
     private void resetKeybindingEvents(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -196,37 +196,37 @@ public class MinecraftClientMixin {
         KeybindingEvents.beginInputCycle();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 2))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 3))
     private void beforeHotbarKey(CallbackInfo callback) {
         KeybindingEvents.onHotbarSlot();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 7))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 6))
     private void beforeSwapHandsKey(CallbackInfo callback) {
         KeybindingEvents.onSwapHands();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 8))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 7))
     private void beforeDropKey(CallbackInfo callback) {
         KeybindingEvents.onDrop();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 14))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 8))
     private void beforeAttackKey(CallbackInfo callback) {
         KeybindingEvents.onAttack();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 15))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 9))
     private void beforeUseKey(CallbackInfo callback) {
         KeybindingEvents.onUse();
     }
 
-    @Inject(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;wasPressed()Z", ordinal = 16))
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z", ordinal = 10))
     private void beforePickBlockKey(CallbackInfo callback) {
         KeybindingEvents.onPickBlock();
     }
 
-    @Inject(method = "handleInputEvents", at = @At("RETURN"))
+    @Inject(method = "handleKeybinds", at = @At("RETURN"))
     private void afterInputEvents(CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -234,7 +234,7 @@ public class MinecraftClientMixin {
         new HandleInputEvent.Post().post();
     }
 
-    @Redirect(method = "handleInputEvents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;sendPacket(Lnet/minecraft/network/protocol/Packet;)V"))
+    @Redirect(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
     private void sendInputPacket(ClientPacketListener network, Packet<?> packet) {
         if (EchoClient.eventsDisabled) {
             network.send(packet);
@@ -251,7 +251,7 @@ public class MinecraftClientMixin {
         network.send(packet);
     }
 
-    @Inject(method = "joinWorld", at = @At("TAIL"))
+    @Inject(method = "setLevel", at = @At("TAIL"))
     public void afterWorldJoin(@Nullable ClientLevel joinedWorld, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -264,7 +264,7 @@ public class MinecraftClientMixin {
         }
     }
 
-    @Inject(method = "hasOutline", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "shouldEntityAppearGlowing", at = @At("RETURN"), cancellable = true)
     private void queryEntityOutline(Entity entity, CallbackInfoReturnable<Boolean> callback) {
         EntityOutlineEvent event = new EntityOutlineEvent(entity, callback.getReturnValueZ());
         event.post();

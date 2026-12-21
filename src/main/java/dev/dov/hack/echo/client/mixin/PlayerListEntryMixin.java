@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerListEntryMixin {
     @Shadow @Final private GameProfile profile;
 
-    @Inject(method = "getSkinTextures", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void onGetSkinTexturesReturn(CallbackInfoReturnable<PlayerSkin> callback) {
         callback.setReturnValue(SkinTexturesEvent.resolve(profile.id(), callback.getReturnValue()));
     }

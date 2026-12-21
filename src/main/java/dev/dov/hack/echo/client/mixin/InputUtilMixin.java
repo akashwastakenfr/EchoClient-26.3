@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(InputConstants.class)
 public class InputUtilMixin {
-    @Inject(method = "isKeyPressed", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isKeyDown", at = @At("HEAD"), cancellable = true)
     private static void useCachedKeyState(Window window, int keyCode, CallbackInfoReturnable<Boolean> callback) {
         Boolean pressed = KeybindingCache.getOverride(keyCode);
         if (pressed != null) {

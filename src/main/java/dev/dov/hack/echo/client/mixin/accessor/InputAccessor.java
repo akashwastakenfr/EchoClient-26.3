@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ClientInput.class)
 public interface InputAccessor {
-    @Accessor("playerInput")
+    @Accessor("keyPresses")
     Input getPlayerInput();
 
-    @Accessor("playerInput")
+    @Accessor("keyPresses")
     void setPlayerInput(Input input);
 
-    @Accessor("movementVector")
+    @Accessor("moveVector")
     void setMovementVector(Vec2 movement);
 }

@@ -16,7 +16,7 @@ public class PlayerEntityRendererMixin {
     @SuppressWarnings("unchecked")
     @Inject(method = "<init>", at = @At("TAIL"))
     private void addPlayerOverlay(CallbackInfo callback) {
-        ((LivingEntityRendererAccessor) this).invokeAddFeature(new PlayerOverlayFeature(
+        ((LivingEntityRendererAccessor) this).invokeAddLayer(new PlayerOverlayFeature(
                 (RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) this));
     }
 }

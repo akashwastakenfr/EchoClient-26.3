@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(VisGraph.class)
 public abstract class ChunkOcclusionDataBuilderMixin {
-    @Inject(method = "markClosed", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setOpaque", at = @At("HEAD"), cancellable = true)
     private void onMarkClosedHead(BlockPos position, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             OcclusionGraphEvent event = new OcclusionGraphEvent();

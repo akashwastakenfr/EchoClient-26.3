@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState> {
-    @Inject(method = "updateRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"))
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"))
     private void onUpdateRenderStateTail(T entity, S state, float tickProgress, CallbackInfo callback) {
         if (MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
                 && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {

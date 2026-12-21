@@ -7,12 +7,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(KeyMapping.class)
 public interface KeyBindingAccessor {
-    @Accessor("boundKey")
+    @Accessor("key")
     InputConstants.Key getBoundKey();
 
-    @Accessor("timesPressed")
+    @Accessor("clickCount")
     int getTimesPressed();
 
-    @Accessor("timesPressed")
+    @Accessor("clickCount")
     void setTimesPressed(int count);
 }

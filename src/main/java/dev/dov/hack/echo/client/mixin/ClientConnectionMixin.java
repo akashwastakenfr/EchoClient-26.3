@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ClientConnectionMixin {
     @Unique private boolean echo$resendingWithoutFlush;
 
-    @Inject(method = "handlePacket", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "genericsFtw", at = @At("HEAD"), cancellable = true)
     private static <T extends PacketListener> void beforeHandlePacket(
             Packet<T> packet, PacketListener listener, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {

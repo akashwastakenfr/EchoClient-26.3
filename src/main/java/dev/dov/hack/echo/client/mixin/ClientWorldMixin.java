@@ -27,7 +27,7 @@ public abstract class ClientWorldMixin extends Level {
         super(properties, worldKey, registries, dimensionType, client, debugWorld, biomeAccessSeed, maxChainedNeighborUpdates);
     }
 
-    @Inject(method = "resetChunkColor", at = @At("RETURN"))
+    @Inject(method = "onChunkLoaded", at = @At("RETURN"))
     void onResetChunkColorReturn(ChunkPos position, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             LevelChunk chunk = getChunk(position.x(), position.z());
@@ -35,21 +35,21 @@ public abstract class ClientWorldMixin extends Level {
         }
     }
 
-    @Inject(method = "unloadBlockEntities", at = @At("HEAD"))
+    @Inject(method = "unload", at = @At("HEAD"))
     void onUnloadBlockEntitiesHead(LevelChunk chunk, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             new ChunkUnloadEvent(chunk.getPos()).post();
         }
     }
 
-    @Inject(method = "setBlockState", at = @At("RETURN"))
+    @Inject(method = "setBlock", at = @At("RETURN"))
     void onSetBlockStateReturn(BlockPos position, BlockState state, int flags, int maxUpdateDepth, CallbackInfoReturnable<Boolean> callback) {
         if (!EchoClient.eventsDisabled && callback.getReturnValue()) {
             new BlockUpdateEvent(position, state).post();
         }
     }
 
-    @Inject(method = "handleBlockUpdate", at = @At("TAIL"))
+    @Inject(method = "setServerVerifiedBlockState", at = @At("TAIL"))
     void onHandleBlockUpdateTail(BlockPos position, BlockState state, int flags, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             new BlockUpdateEvent(position, state).post();

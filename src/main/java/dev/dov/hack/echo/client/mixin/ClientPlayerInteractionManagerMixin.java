@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
 public abstract class ClientPlayerInteractionManagerMixin {
-    @Inject(method = {"clickSlot", "clickSlot"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true, require = 0)
     private void protectOffhandTotem(int syncId, int slotId, int button, ContainerInput action, Player player, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -57,7 +57,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @Inject(method = "interactItem", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "useItem", at = @At("HEAD"), cancellable = true)
     private void beforeItemInteraction(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
         if (EchoClient.ModuleManager != null && !EchoClient.eventsDisabled) {
             HandInteractEvent.Pre event = new HandInteractEvent.Pre(player, hand);
@@ -68,7 +68,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @ModifyArg(method = "interactItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;sendSequencedPacket(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V"), index = 1)
+    @ModifyArg(method = "useItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startPrediction(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V"), index = 1)
     private PredictiveAction rotateItemInteractionPacket(PredictiveAction original) {
         return sequence -> {
             var packet = original.predict(sequence);
@@ -80,7 +80,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         };
     }
 
-    @Inject(method = "interactBlockInternal", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "performUseItemOn", at = @At("HEAD"), cancellable = true)
     private void beforeBlockInteraction(LocalPlayer player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> callback) {
         if (EchoClient.ModuleManager != null && !EchoClient.eventsDisabled) {
             BlockInteractEvent.Pre event = new BlockInteractEvent.Pre(player, hand, hit);
@@ -91,14 +91,14 @@ public abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @Inject(method = "interactBlockInternal", at = @At("RETURN"))
+    @Inject(method = "performUseItemOn", at = @At("RETURN"))
     private void afterBlockInteraction(LocalPlayer player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> callback) {
         if (EchoClient.ModuleManager != null && !EchoClient.eventsDisabled) {
             new BlockInteractEvent.Post(player, hand, hit).post();
         }
     }
 
-    @Inject(method = "attackEntity", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void beforeEntityAttack(Player player, Entity target, CallbackInfo callback) {
         if (!EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
             EntityAttackEvent.Pre event = new EntityAttackEvent.Pre(player, target);
@@ -109,7 +109,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @Inject(method = "attackEntity", at = @At("TAIL"))
+    @Inject(method = "attack", at = @At("TAIL"))
     private void afterEntityAttack(Player player, Entity target, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;
@@ -120,7 +120,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
         }
     }
 
-    @ModifyConstant(method = "updateBlockBreakingProgress", constant = @Constant(intValue = 5))
+    @ModifyConstant(method = "continueDestroyBlock", constant = @Constant(intValue = 5))
     public int removeBlockBreakingDelay(int original) {
         if (EchoClient.eventsDisabled) {
             return original;

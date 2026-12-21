@@ -26,7 +26,7 @@ public class SkyRenderingStarsMixin {
         return sky != null && sky.isEnabled();
     }
 
-    @Inject(method = "renderTopSky", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderSkyDisc", at = @At("HEAD"), cancellable = true)
     private void replaceTopSky(int color, CallbackInfo callback) {
         if (echo$hasCustomSky() && FullscreenEffects.renderCustomSky()) {
             callback.cancel();
@@ -40,21 +40,21 @@ public class SkyRenderingStarsMixin {
         }
     }
 
-    @Inject(method = "renderGlowingSky", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true)
     private void suppressGlowingSky(CallbackInfo callback) {
         if (echo$hasCustomSky()) {
             callback.cancel();
         }
     }
 
-    @Inject(method = "renderCelestialBodies", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderSunMoonAndStars", at = @At("HEAD"), cancellable = true)
     private void controlCelestialBodies(CallbackInfo callback) {
         if (echo$hasCustomSky() && !SkyShaders.shouldRenderSunAndMoon()) {
             callback.cancel();
         }
     }
 
-    @Inject(method = "drawEndLightFlash", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderEndFlash", at = @At("HEAD"), cancellable = true)
     private void suppressEndLightFlash(CallbackInfo callback) {
         if (echo$hasCustomSky() && SkyShaders.shouldRenderInEnd()) {
             callback.cancel();

@@ -40,7 +40,7 @@ public class AttributeMine extends Module {
             --switchDelay;
             if (switchDelay <= 0) {
                 client.player.getInventory().setSelectedSlot(pendingToolSlot);
-                ((ClientPlayerInteractionManagerAccessor) client.gameMode).invokeSyncSelectedSlot();
+                ((ClientPlayerInteractionManagerAccessor) client.gameMode).invokeEnsureHasSentCarriedItem();
                 pendingToolSlot = -1;
             }
             return;
@@ -66,7 +66,7 @@ public class AttributeMine extends Module {
         if (efficiencySlot == -1) return;
         Inventory inventory = client.player.getInventory();
         inventory.setSelectedSlot(efficiencySlot);
-        ((ClientPlayerInteractionManagerAccessor) client.gameMode).invokeSyncSelectedSlot();
+        ((ClientPlayerInteractionManagerAccessor) client.gameMode).invokeEnsureHasSentCarriedItem();
         if (fastestSlot != -1 && fastestSlot != efficiencySlot) {
             pendingToolSlot = fastestSlot;
             switchDelay = 2;

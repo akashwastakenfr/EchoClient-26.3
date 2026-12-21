@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackUsageMixin {
-    @Inject(method = "usageTick", at = @At("HEAD"))
+    @Inject(method = "onUseTick", at = @At("HEAD"))
     private void postKineticWeaponUsage(Level world, LivingEntity user, int remainingUseTicks, CallbackInfo callback) {
         if (EchoClient.eventsDisabled) {
             return;

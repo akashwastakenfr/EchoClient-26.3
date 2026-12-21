@@ -9,6 +9,6 @@ public interface FireworkRocketEntityAccessor {
     @Accessor("life")
     int getLife();
 
-    @Accessor("lifeTime")
+    @Accessor("lifetime")
     int getLifeTime();
 }

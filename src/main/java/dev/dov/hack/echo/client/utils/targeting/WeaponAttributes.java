@@ -97,7 +97,7 @@ public final class WeaponAttributes implements MinecraftAccess {
         if (weapon == null) {
             return;
         }
-        ((ClientPlayerInteractionManagerAccessor) CLIENT.gameMode).invokeAttackWithPiercingWeapon(weapon);
+        ((ClientPlayerInteractionManagerAccessor) CLIENT.gameMode).invokePiercingAttack(SwingAnimation.DEFAULT, weapon);
         CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
     }
 }

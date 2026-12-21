@@ -14,15 +14,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(KeyMapping.class)
 public class KeyBindingMixin {
     @Shadow
-    private boolean pressed;
+    private boolean isDown;
 
-    @Inject(method = "isPressed", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isDown", at = @At("HEAD"), cancellable = true)
     private void onIsPressedHead(CallbackInfoReturnable<Boolean> callback) {
         if (!EchoClient.eventsDisabled) {
             Minecraft client = Minecraft.getInstance();
             if (client.options != null && client.player != null) {
                 if ((Object) this == client.options.keySprint) {
-                    KeyPressedQueryEvent event = new KeyPressedQueryEvent(pressed);
+                    KeyPressedQueryEvent event = new KeyPressedQueryEvent(isDown);
                     event.post();
                     if (event.isOverridden()) {
                         callback.setReturnValue(event.isPressed());

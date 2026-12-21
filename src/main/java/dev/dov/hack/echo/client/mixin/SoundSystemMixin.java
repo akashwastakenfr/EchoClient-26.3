@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SoundEngine.class)
 public abstract class SoundSystemMixin {
-    @Inject(method = "reloadSounds()V", at = @At("TAIL"))
+    @Inject(method = "reload", at = @At("TAIL"))
     private void onReloadSoundsTail(CallbackInfo callback) {
         if (!EchoClient.eventsDisabled) {
             AudioUtils.rebuildBuffers();
