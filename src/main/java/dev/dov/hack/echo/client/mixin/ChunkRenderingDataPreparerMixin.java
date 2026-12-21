@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(SectionOcclusionGraph.class)
 public class ChunkRenderingDataPreparerMixin {
-    @ModifyExpressionValue(method = "addSectionsInFrustum", at = @At(value = "FIELD",
+    @ModifyExpressionValue(method = "runPartialUpdate", at = @At(value = "FIELD",
             target = "Lnet/minecraft/client/renderer/state/level/CameraRenderState;smartCull:Z"))
     private boolean modifyUpdateSectionOcclusionGraph(boolean smartCull) {
         if (EchoClient.eventsDisabled) {
@@ -21,5 +21,11 @@ public class ChunkRenderingDataPreparerMixin {
         OcclusionGraphEvent event = new OcclusionGraphEvent();
         event.post();
         return event.cancelled ? false : smartCull;
+    }
+
+    @ModifyExpressionValue(method = "lambda$scheduleFullUpdate$0", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/state/level/CameraRenderState;smartCull:Z"))
+    private boolean modifyFullUpdateSmartCull(boolean smartCull) {
+        return modifyUpdateSectionOcclusionGraph(smartCull);
     }
 }
