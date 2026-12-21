@@ -20,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WorldRendererEntityStateMixin {
     @Inject(method = "extractVisibleEntities", at = @At("RETURN"))
     private void onFillEntityRenderStatesReturn(Camera camera, Frustum frustum, DeltaTracker ticks, LevelRenderState state, CallbackInfo callback) {
-        if (MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
+        if (MinecraftAccess.CLIENT().player != null && MinecraftAccess.CLIENT().level != null
                 && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
             Freecam freecam = (Freecam) EchoClient.ModuleManager.findFeature(Freecam.class);
             if (freecam.isEnabled()) {
-                LocalPlayer player = MinecraftAccess.CLIENT.player;
-                TickRateManager tickManager = MinecraftAccess.CLIENT.level.tickRateManager();
+                LocalPlayer player = MinecraftAccess.CLIENT().player;
+                TickRateManager tickManager = MinecraftAccess.CLIENT().level.tickRateManager();
                 float tickProgress = ticks.getGameTimeDeltaPartialTick(!tickManager.isEntityFrozen(player));
-                EntityRenderState playerState = MinecraftAccess.CLIENT.getEntityRenderDispatcher().extractEntity(player, tickProgress);
+                EntityRenderState playerState = MinecraftAccess.CLIENT().getEntityRenderDispatcher().extractEntity(player, tickProgress);
                 state.entityRenderStates.add(playerState);
             }
         }

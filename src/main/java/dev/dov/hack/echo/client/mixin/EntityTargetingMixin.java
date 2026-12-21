@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityTargetingMixin {
     @Inject(method = "getViewVector", at = @At("HEAD"), cancellable = true)
     private void onGetRotationVecHead(float tickProgress, CallbackInfoReturnable<Vec3> callback) {
-        if ((Object) this == MinecraftAccess.CLIENT.player) {
+        if ((Object) this == MinecraftAccess.CLIENT().player) {
             Entity entity = (Entity) (Object) this;
             RotationEvent event = RotationEvent.dispatch(RotationContext.LOOK, entity.getViewYRot(tickProgress), entity.getViewXRot(tickProgress));
             callback.setReturnValue(Vec3.directionFromRotation(event.getPitch(), event.getYaw()));
@@ -26,7 +26,7 @@ public abstract class EntityTargetingMixin {
 
     @Inject(method = "getHeadLookAngle", at = @At("HEAD"), cancellable = true)
     private void onGetHeadRotationVectorHead(CallbackInfoReturnable<Vec3> callback) {
-        if ((Object) this == MinecraftAccess.CLIENT.player) {
+        if ((Object) this == MinecraftAccess.CLIENT().player) {
             Entity entity = (Entity) (Object) this;
             RotationEvent event = RotationEvent.dispatch(RotationContext.LOOK, entity.getYHeadRot(), entity.getXRot());
             callback.setReturnValue(Vec3.directionFromRotation(event.getPitch(), event.getYaw()));
@@ -35,7 +35,7 @@ public abstract class EntityTargetingMixin {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void onChangeLookDirectionHead(double cursorDeltaX, double cursorDeltaY, CallbackInfo callback) {
-        if ((Object) this == MinecraftAccess.CLIENT.player && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
+        if ((Object) this == MinecraftAccess.CLIENT().player && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
             Freecam freecam = (Freecam) EchoClient.ModuleManager.findFeature(Freecam.class);
             if (freecam != null && freecam.isEnabled() && freecam.getCameraPosition() != null) {
                 freecam.rotateCamera((float) cursorDeltaX, (float) cursorDeltaY);

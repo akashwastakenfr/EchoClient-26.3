@@ -181,16 +181,16 @@ public final class MovingTargetTrajectorySearch implements MinecraftAccess {
                 velocity = velocity.yRot((float) -motion.yawRate());
             }
             Vec3 next = position.add(velocity);
-            if (!CLIENT.level.noCollision(player, dimensions.makeBoundingBox(next))) {
+            if (!MinecraftAccess.CLIENT().level.noCollision(player, dimensions.makeBoundingBox(next))) {
                 Vec3 horizontal = position.add(velocity.x, 0.0, velocity.z);
-                if (CLIENT.level.noCollision(player, dimensions.makeBoundingBox(horizontal))) {
+                if (MinecraftAccess.CLIENT().level.noCollision(player, dimensions.makeBoundingBox(horizontal))) {
                     next = horizontal;
                     velocity = velocity.multiply(1.0, 0.0, 1.0);
                     airborne = false;
                 } else {
                     velocity = velocity.multiply(0.0, 1.0, 0.0);
                     next = position.add(velocity);
-                    if (!CLIENT.level.noCollision(player, dimensions.makeBoundingBox(next))) {
+                    if (!MinecraftAccess.CLIENT().level.noCollision(player, dimensions.makeBoundingBox(next))) {
                         next = position;
                         velocity = Vec3.ZERO;
                         airborne = false;
@@ -309,7 +309,7 @@ public final class MovingTargetTrajectorySearch implements MinecraftAccess {
             if (path.targetBoxes()[tick].inflate(TrajectoryTolerance.collisionExpansion(tick)).clip(position, next).isPresent()) {
                 return tick;
             }
-            if (tick <= worldCollisionTicks && CLIENT.level.clip(new ClipContext(position, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CLIENT.player))
+            if (tick <= worldCollisionTicks && MinecraftAccess.CLIENT().level.clip(new ClipContext(position, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player))
                     .getType() != HitResult.Type.MISS) {
                 return -tick;
             }

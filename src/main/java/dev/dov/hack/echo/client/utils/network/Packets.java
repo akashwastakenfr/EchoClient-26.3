@@ -12,7 +12,7 @@ public final class Packets implements MinecraftAccess {
 
     
     public static void send(Packet<?> packet) {
-        Minecraft client = CLIENT;
+        Minecraft client = MinecraftAccess.CLIENT();
         if (client.getConnection() == null) {
             return;
         }

@@ -197,7 +197,7 @@ public class CategoryPanelScreen extends ClientScreen implements MinecraftAccess
     }
 
     private void renderPanels(int mouseX, int mouseY, float opacity) {
-        ((Platform.RenderLoop) CLIENT.gameRenderer).renderGuiWithoutFog();
+        ((Platform.RenderLoop) MinecraftAccess.CLIENT().gameRenderer).renderGuiWithoutFog();
         UiRenderer renderer = EchoClient.uiRenderer;
         if (renderer == null) {
             MinecraftRenderState.setScreen(null);

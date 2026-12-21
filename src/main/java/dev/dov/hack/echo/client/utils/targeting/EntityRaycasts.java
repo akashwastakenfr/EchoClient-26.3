@@ -49,10 +49,10 @@ public final class EntityRaycasts implements MinecraftAccess {
 
     
     public static EntityHitResult raycastEntity(Player player, double range) {
-        if (player == null || !player.isAlive() || CLIENT.level == null) {
+        if (player == null || !player.isAlive() || MinecraftAccess.CLIENT().level == null) {
             return null;
         }
-        HitResult crosshair = CLIENT.hitResult;
+        HitResult crosshair = MinecraftAccess.CLIENT().hitResult;
         if (crosshair instanceof EntityHitResult entityHit) {
             if (!(entityHit.getEntity() instanceof LivingEntity)) {
                 return null;
@@ -60,12 +60,12 @@ public final class EntityRaycasts implements MinecraftAccess {
             double distanceSquared = player.getEyePosition().distanceToSqr(entityHit.getLocation());
             return distanceSquared <= range * range ? entityHit : null;
         }
-        if (CLIENT.hitResult != null && CLIENT.hitResult.getType() == HitResult.Type.BLOCK) {
+        if (MinecraftAccess.CLIENT().hitResult != null && MinecraftAccess.CLIENT().hitResult.getType() == HitResult.Type.BLOCK) {
             return null;
         }
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getViewVector(1.0F).scale(range));
-        BlockHitResult blockHit = CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        BlockHitResult blockHit = MinecraftAccess.CLIENT().level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         Vec3 limitedEnd = blockHit.getType() == HitResult.Type.MISS ? end : blockHit.getLocation();
         return ProjectileUtil.getEntityHitResult(player, start, limitedEnd, player.getBoundingBox().expandTowards(limitedEnd.subtract(start)).inflate(1.0), EntityRaycasts::canRaycastLivingEntity, range * range);
     }
@@ -153,7 +153,7 @@ public final class EntityRaycasts implements MinecraftAccess {
     }
 
     private static double angularDistance(Player player, LivingEntity target) {
-        float tickProgress = CLIENT.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float tickProgress = MinecraftAccess.CLIENT().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 offset = target.getEyePosition(tickProgress).subtract(player.getEyePosition(tickProgress));
         double horizontalDistance = Math.sqrt(offset.x * offset.x + offset.z * offset.z);
         float targetYaw = (float) (Math.toDegrees(Math.atan2(offset.z, offset.x)) - 90.0);
@@ -165,56 +165,56 @@ public final class EntityRaycasts implements MinecraftAccess {
 
     
     public static boolean isCriticalState() {
-        return CLIENT.player != null && !CLIENT.player.onGround() && !CLIENT.player.isPassenger()
-                && !CLIENT.player.onClimbable() && !CLIENT.player.isInWater()
-                && !CLIENT.player.hasEffect(MobEffects.BLINDNESS) && !CLIENT.player.isFallFlying()
-                && CLIENT.player.fallDistance > 0.0;
+        return MinecraftAccess.CLIENT().player != null && !MinecraftAccess.CLIENT().player.onGround() && !MinecraftAccess.CLIENT().player.isPassenger()
+                && !MinecraftAccess.CLIENT().player.onClimbable() && !MinecraftAccess.CLIENT().player.isInWater()
+                && !MinecraftAccess.CLIENT().player.hasEffect(MobEffects.BLINDNESS) && !MinecraftAccess.CLIENT().player.isFallFlying()
+                && MinecraftAccess.CLIENT().player.fallDistance > 0.0;
     }
 
     public static boolean wouldSweepAttack() {
-        if (CLIENT.player == null || CLIENT.player.getAttackStrengthScale(0.5F) <= 0.9F
-                || CLIENT.player.isSprinting() || !CLIENT.player.onGround()
-                || !CLIENT.player.getMainHandItem().is(ItemTags.SWORDS)) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().player.getAttackStrengthScale(0.5F) <= 0.9F
+                || MinecraftAccess.CLIENT().player.isSprinting() || !MinecraftAccess.CLIENT().player.onGround()
+                || !MinecraftAccess.CLIENT().player.getMainHandItem().is(ItemTags.SWORDS)) {
             return false;
         }
-        double x = CLIENT.player.getX() - CLIENT.player.xo;
-        double z = CLIENT.player.getZ() - CLIENT.player.zo;
-        double speed = (double) CLIENT.player.getSpeed() * 2.5;
+        double x = MinecraftAccess.CLIENT().player.getX() - MinecraftAccess.CLIENT().player.xo;
+        double z = MinecraftAccess.CLIENT().player.getZ() - MinecraftAccess.CLIENT().player.zo;
+        double speed = (double) MinecraftAccess.CLIENT().player.getSpeed() * 2.5;
         return x * x + z * z < Mth.square(speed);
     }
 
     public static boolean wouldPickHit() {
-        if (CLIENT.player == null || CLIENT.player.getAttackStrengthScale(0.5F) > 0.9F) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().player.getAttackStrengthScale(0.5F) > 0.9F) {
             return false;
         }
-        double x = CLIENT.player.getX() - CLIENT.player.xo;
-        double z = CLIENT.player.getZ() - CLIENT.player.zo;
+        double x = MinecraftAccess.CLIENT().player.getX() - MinecraftAccess.CLIENT().player.xo;
+        double z = MinecraftAccess.CLIENT().player.getZ() - MinecraftAccess.CLIENT().player.zo;
         return x * x + z * z <= 1.0E-5;
     }
 
     public static boolean allowsNonCriticalHit() {
-        if (CLIENT.player == null) {
+        if (MinecraftAccess.CLIENT().player == null) {
             return false;
         }
-        return CLIENT.player.onGround() || CLIENT.player.isFallFlying() || CLIENT.player.isInWater()
-                || CLIENT.player.onClimbable() || intersectsCobweb() || intersectsSweetBerryBush();
+        return MinecraftAccess.CLIENT().player.onGround() || MinecraftAccess.CLIENT().player.isFallFlying() || MinecraftAccess.CLIENT().player.isInWater()
+                || MinecraftAccess.CLIENT().player.onClimbable() || intersectsCobweb() || intersectsSweetBerryBush();
     }
 
     private static boolean canRaycastLivingEntity(Entity entity) {
         return entity instanceof LivingEntity && net.minecraft.world.entity.EntitySelector.CAN_BE_PICKED.test(entity);
     }
     private static boolean intersectsCobweb() {
-        AABB bounds = CLIENT.player.getBoundingBox();
-        BlockPos origin = BlockPos.containing(CLIENT.player.position());
+        AABB bounds = MinecraftAccess.CLIENT().player.getBoundingBox();
+        BlockPos origin = BlockPos.containing(MinecraftAccess.CLIENT().player.position());
         return nearbyPositions(origin).stream().anyMatch(position -> bounds.intersects(new AABB(position))
-                && CLIENT.level.getBlockState(position).getBlock() == Blocks.COBWEB);
+                && MinecraftAccess.CLIENT().level.getBlockState(position).getBlock() == Blocks.COBWEB);
     }
 
     private static boolean intersectsSweetBerryBush() {
-        AABB bounds = CLIENT.player.getBoundingBox();
-        BlockPos origin = BlockPos.containing(CLIENT.player.position());
+        AABB bounds = MinecraftAccess.CLIENT().player.getBoundingBox();
+        BlockPos origin = BlockPos.containing(MinecraftAccess.CLIENT().player.position());
         return nearbyPositions(origin).stream().anyMatch(position -> bounds.intersects(new AABB(position))
-                && CLIENT.level.getBlockState(position).getBlock() == Blocks.SWEET_BERRY_BUSH);
+                && MinecraftAccess.CLIENT().level.getBlockState(position).getBlock() == Blocks.SWEET_BERRY_BUSH);
     }
 
     private static List<BlockPos> nearbyPositions(BlockPos origin) {

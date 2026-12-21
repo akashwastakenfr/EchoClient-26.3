@@ -26,10 +26,10 @@ public final class BlockFaceSamples implements MinecraftAccess {
         if (position == null) {
             return null;
         }
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return Vec3.atCenterOf(position);
         }
-        Vec3 eye = CLIENT.player.getEyePosition(1.0F);
+        Vec3 eye = MinecraftAccess.CLIENT().player.getEyePosition(1.0F);
         Vec3 center = Vec3.atCenterOf(position);
         Vec3 fromCenter = eye.subtract(center);
         Direction[] faces = Direction.values().clone();
@@ -57,15 +57,15 @@ public final class BlockFaceSamples implements MinecraftAccess {
     }
 
     public static boolean rayHitsBlock(Vec3 start, Vec3 point, BlockPos expectedBlock) {
-        if (CLIENT.level == null || CLIENT.player == null) {
+        if (MinecraftAccess.CLIENT().level == null || MinecraftAccess.CLIENT().player == null) {
             return false;
         }
         Vec3 direction = point.subtract(start);
         if (direction.lengthSqr() < 1.0E-8) {
             return true;
         }
-        Vec3 end = start.add(direction.normalize().scale(CLIENT.player.blockInteractionRange()));
-        BlockHitResult hit = CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
+        Vec3 end = start.add(direction.normalize().scale(MinecraftAccess.CLIENT().player.blockInteractionRange()));
+        BlockHitResult hit = MinecraftAccess.CLIENT().level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player));
         return hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(expectedBlock);
     }
 

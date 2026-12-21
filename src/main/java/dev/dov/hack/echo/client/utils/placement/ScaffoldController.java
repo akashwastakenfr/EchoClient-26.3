@@ -120,15 +120,15 @@ public class ScaffoldController {
         if (owner.isOutsideWorld()) { return; }
         trackYawChange();
         if (!Scaffold.passesPitchCheck()) { return; }
-        if (lastPlacedTick > CLIENT.player.tickCount) { lastPlacedTick = -1073741824; }
+        if (lastPlacedTick > CLIENT().player.tickCount) { lastPlacedTick = -1073741824; }
         if (requireSneak.getValue() && !event.originalInput.shift()) { return; }
         if (notMovingForward.getValue() && event.originalInput.forward()) { return; }
-        boolean onGround = CLIENT.player.onGround();
+        boolean onGround = CLIENT().player.onGround();
         if (onGround) {
             if (needsSneak(event)) { sneakLatched = true; }
-            else if (CLIENT.player.tickCount - lastPlacedTick >= unsneakDelay.getValue()) { sneakLatched = false; }
+            else if (CLIENT().player.tickCount - lastPlacedTick >= unsneakDelay.getValue()) { sneakLatched = false; }
         }
-        ItemStack mainHand = CLIENT.player.getMainHandItem();
+        ItemStack mainHand = CLIENT().player.getMainHandItem();
         if (sneakLatched && !blockSelection.isSelected(NEVER)) {
             boolean shouldSelect = blockSelection.isSelected(ALWAYS) ? !Scaffold.isAllowedStack(mainHand) : mainHand.isEmpty();
             if (shouldSelect) { blockSlot = InventoryItems.findStackInHotbar(Scaffold::isAllowedStack); }
@@ -143,12 +143,12 @@ public class ScaffoldController {
 
     public void onMovementPacket(MovementPacketEvent.Post event) {
         if (owner.isOutsideWorld() || !canAssist) { return; }
-        boolean onGround = CLIENT.player.onGround();
-        int level = onGround ? CLIENT.player.getOnPos().getY() : Mth.floor(CLIENT.player.getBoundingBox().minY) - 1;
-        boolean descending = CLIENT.player.getDeltaMovement().y < 0.0;
+        boolean onGround = CLIENT().player.onGround();
+        int level = onGround ? CLIENT().player.getOnPos().getY() : Mth.floor(CLIENT().player.getBoundingBox().minY) - 1;
+        boolean descending = CLIENT().player.getDeltaMovement().y < 0.0;
         bridgeY = onGround || increaseY.getValue() && descending ? level : Math.min(bridgeY, level);
-        if (onGround) { lastSupport = CLIENT.player.getOnPos(); }
-        target = findPlacement(CLIENT.player.position(), CLIENT.player.getEyePosition());
+        if (onGround) { lastSupport = CLIENT().player.getOnPos(); }
+        target = findPlacement(CLIENT().player.position(), CLIENT().player.getEyePosition());
         if (target == null && autoRotate.getValue()) { predictedPitch = predictNextPitch(); }
     }
 
@@ -173,26 +173,26 @@ public class ScaffoldController {
     public void onUseKey(UseKeyEvent event) {
         if (owner.isOutsideWorld() || !autoPlace.getValue() || target == null || event.hasClicks()
                 || MinecraftRenderState.getScreen() != null) { return; }
-        ItemStack stack = CLIENT.player.getMainHandItem();
+        ItemStack stack = CLIENT().player.getMainHandItem();
         if (!Scaffold.isAllowedStack(stack) || !PlacementWorldQueries.canPlaceStack(stack, target.hitResult())) { return; }
         RotationManager rotations = EchoClient.handlerManager.getRotationManager();
         if (!rotations.isRotationReady() || !BlockRaycasts.matchesHit(target.hitResult(), true)) { return; }
-        if (CLIENT.player.tickCount - lastLargeYawChangeTick < YAW_SETTLE_TICKS) { return; }
+        if (CLIENT().player.tickCount - lastLargeYawChangeTick < YAW_SETTLE_TICKS) { return; }
         event.addClick();
         rotations.acknowledgeRotation();
         lastSupport = target.position();
     }
 
     public void onBlockInteract(BlockInteractEvent.Post event) {
-        if (owner.isOutsideWorld() || event.getPlayer() != CLIENT.player || event.getHand() != InteractionHand.MAIN_HAND) { return; }
-        lastPlacedTick = CLIENT.player.tickCount;
+        if (owner.isOutsideWorld() || event.getPlayer() != CLIENT().player || event.getHand() != InteractionHand.MAIN_HAND) { return; }
+        lastPlacedTick = CLIENT().player.tickCount;
     }
 
     private void trackYawChange() {
         float yaw = EchoClient.handlerManager.getRotationManager().effectiveRotation().yaw();
-        if (lastLargeYawChangeTick > CLIENT.player.tickCount) { lastLargeYawChangeTick = -1073741824; }
+        if (lastLargeYawChangeTick > CLIENT().player.tickCount) { lastLargeYawChangeTick = -1073741824; }
         if (!Float.isNaN(previousYaw) && Math.abs(Mth.wrapDegrees(yaw - previousYaw)) > LARGE_YAW_CHANGE) {
-            lastLargeYawChangeTick = CLIENT.player.tickCount;
+            lastLargeYawChangeTick = CLIENT().player.tickCount;
         }
         previousYaw = yaw;
     }
@@ -201,10 +201,10 @@ public class ScaffoldController {
         float strafe = PlayerInputEvent.movementMultiplier(event.left, event.right);
         float forward = PlayerInputEvent.movementMultiplier(event.forward, event.backward);
         if (strafe != 0.0F || forward != 0.0F) {
-            inputYaw = CLIENT.player.getYRot() + (float) Math.toDegrees(Mth.atan2(-strafe, forward));
-        } else if (Float.isNaN(inputYaw)) { inputYaw = CLIENT.player.getYRot(); }
+            inputYaw = CLIENT().player.getYRot() + (float) Math.toDegrees(Mth.atan2(-strafe, forward));
+        } else if (Float.isNaN(inputYaw)) { inputYaw = CLIENT().player.getYRot(); }
         movementYaw = inputYaw;
-        Vec3 velocity = CLIENT.player.getDeltaMovement();
+        Vec3 velocity = CLIENT().player.getDeltaMovement();
         if (!groundWithoutJump && velocity.horizontalDistanceSqr() > MOTION_THRESHOLD * MOTION_THRESHOLD) {
             movementYaw = (float) Math.toDegrees(Math.atan2(-velocity.x, velocity.z));
         }
@@ -212,9 +212,9 @@ public class ScaffoldController {
         cardinalMovement = Math.min(remainder, 90.0F - remainder) <= 22.5F;
         boolean outsideColumn = false;
         if (cardinalMovement) {
-            BlockPos position = targetPosition(CLIENT.player.position());
+            BlockPos position = targetPosition(CLIENT().player.position());
             Direction sideways = Direction.fromYRot(movementYaw).getCounterClockWise();
-            Vec3 relative = CLIENT.player.position().subtract(Vec3.atCenterOf(position));
+            Vec3 relative = CLIENT().player.position().subtract(Vec3.atCenterOf(position));
             double lateral = relative.x * sideways.getStepX() + relative.z * sideways.getStepZ();
             outsideColumn = Math.abs(lateral) > 0.5;
             if ((groundWithoutJump || outsideColumn) && (Math.abs(lateral) > LATERAL_HYSTERESIS || diagonalOffset == 0.0F)) {
@@ -232,9 +232,9 @@ public class ScaffoldController {
     }
 
     private float predictNextPitch() {
-        SimulatedPlayer simulation = PlayerPrediction.forWorld(CLIENT.level);
+        SimulatedPlayer simulation = PlayerPrediction.forWorld(CLIENT().level);
         Rotation rotation = EchoClient.handlerManager.getRotationManager().effectiveRotation();
-        simulation.copyFrom(CLIENT.player, CLIENT.player.getDeltaMovement(), rotation.yaw(), rotation.pitch(), CLIENT.player.zza, CLIENT.player.xxa, CLIENT.player.input.keyPresses.jump());
+        simulation.copyFrom(CLIENT().player, CLIENT().player.getDeltaMovement(), rotation.yaw(), rotation.pitch(), CLIENT().player.zza, CLIENT().player.xxa, CLIENT().player.input.keyPresses.jump());
         simulation.tickPrediction();
         Vec3 eye = simulation.getEyePosition();
         PlacementTarget predicted = findPlacement(simulation.position(), eye);
@@ -246,7 +246,7 @@ public class ScaffoldController {
         if (lastSupport == null || !cardinalMovement) { return target; }
         Direction.Axis across = Direction.fromYRot(movementYaw).getClockWise().getAxis();
         int column = lastSupport.get(across);
-        double halfWidth = CLIENT.player.getBbWidth() / 2.0;
+        double halfWidth = CLIENT().player.getBbWidth() / 2.0;
         double component = position.get(across);
         if (component + halfWidth <= column || component - halfWidth >= column + 1) { return target; }
         return target.relative(across, column - target.get(across));
@@ -318,7 +318,7 @@ public class ScaffoldController {
     }
 
     private Vec3 aimPoint() {
-        Vec3 eye = CLIENT.player.getEyePosition();
+        Vec3 eye = CLIENT().player.getEyePosition();
         if (target != null) {
             Vec3 point = target.hitResult().getLocation();
             retainedPitch = Rotation.lookingAt(eye, point).pitch();
@@ -326,7 +326,7 @@ public class ScaffoldController {
         }
         if (!Float.isNaN(predictedPitch)) { retainedPitch = predictedPitch; }
         if (Float.isNaN(retainedPitch)) {
-            BlockPos position = targetPosition(CLIENT.player.position());
+            BlockPos position = targetPosition(CLIENT().player.position());
             if (PlacementWorldQueries.isReplaceable(position)) { return null; }
             Vec3 edge = Vec3.atCenterOf(position).relative(Direction.fromYRot(movementYaw), 0.5);
             retainedPitch = Rotation.lookingAt(eye, edge).pitch();
@@ -335,7 +335,7 @@ public class ScaffoldController {
     }
 
     private boolean needsSneak(PlayerInputEvent event) {
-        Vec3 motion = PlayerPrediction.predictDisplacement(CLIENT.player, PlayerInputEvent.movementMultiplier(event.forward, event.backward), PlayerInputEvent.movementMultiplier(event.left, event.right));
+        Vec3 motion = PlayerPrediction.predictDisplacement(CLIENT().player, PlayerInputEvent.movementMultiplier(event.forward, event.backward), PlayerInputEvent.movementMultiplier(event.left, event.right));
         if (canFallAtOffset(motion.x, motion.z)) { return true; }
         double radius = edgeOffset.getValue();
         for (int sample = 0; sample < 8; sample++) {
@@ -346,7 +346,7 @@ public class ScaffoldController {
     }
 
     private boolean canFallAtOffset(double offsetX, double offsetZ) {
-        return ((PlayerEntityAccessor) CLIENT.player).invokeIsSpaceAroundPlayerEmpty(offsetX, offsetZ, CLIENT.player.maxUpStep());
+        return ((PlayerEntityAccessor) CLIENT().player).invokeIsSpaceAroundPlayerEmpty(offsetX, offsetZ, CLIENT().player.maxUpStep());
     }
 
     public static void setInputMarker(Event[] marker) { inputMarker = marker; }

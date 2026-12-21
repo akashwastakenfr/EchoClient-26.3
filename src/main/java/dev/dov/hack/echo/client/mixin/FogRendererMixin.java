@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class FogRendererMixin {
     @ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
     private FogData onApplyFogReturn(FogData fog) {
-        if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT.player != null
-                && MinecraftAccess.CLIENT.level != null && EchoClient.ModuleManager != null) {
+        if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT().player != null
+                && MinecraftAccess.CLIENT().level != null && EchoClient.ModuleManager != null) {
             Ambience ambience = (Ambience) EchoClient.ModuleManager.findFeature(Ambience.class);
             if (ambience != null && ambience.isEnabled() && Ambience.isFogColorEnabled()) {
                 float red = Ambience.getFogRed() / 255.0F;

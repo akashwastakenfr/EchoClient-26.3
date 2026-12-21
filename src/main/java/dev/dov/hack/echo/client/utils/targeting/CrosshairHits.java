@@ -15,10 +15,10 @@ public final class CrosshairHits {
 
     
     public static HitResult createMissFromPlayer() {
-        if (CLIENT.player == null) {
+        if (CLIENT().player == null) {
             return null;
         }
-        return createMiss(CLIENT.player.getEyePosition(), CLIENT.player.getDirection());
+        return createMiss(CLIENT().player.getEyePosition(), CLIENT().player.getDirection());
     }
 
     public static HitResult createMiss(Vec3 position, Direction side) {
@@ -63,19 +63,19 @@ public final class CrosshairHits {
 
     
     public static HitResult retargetForItemUse() {
-        if (CLIENT.hitResult == null || !isEntity(CLIENT.hitResult)) {
-            return CLIENT.hitResult;
+        if (CLIENT().hitResult == null || !isEntity(CLIENT().hitResult)) {
+            return CLIENT().hitResult;
         }
-        HitResult previous = CLIENT.hitResult;
+        HitResult previous = CLIENT().hitResult;
         HitResult replacement = createMissFromPlayer();
         if (replacement != null) {
-            CLIENT.hitResult = replacement;
+            CLIENT().hitResult = replacement;
         }
         return previous;
     }
 
     public static void setCrosshairTarget(HitResult hit) {
-        CLIENT.hitResult = hit;
+        CLIENT().hitResult = hit;
     }
 
     

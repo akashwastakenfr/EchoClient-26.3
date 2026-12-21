@@ -48,7 +48,7 @@ public final class KeybindingEvents {
             handled = true;
         }
         attackHandled = handled;
-        hasAction(MinecraftAccess.CLIENT.options.keyAttack, AttackKeyEvent::new);
+        hasAction(MinecraftAccess.CLIENT().options.keyAttack, AttackKeyEvent::new);
     }
 
     public static void onUse() {
@@ -59,7 +59,7 @@ public final class KeybindingEvents {
             handled = true;
         }
         useHandled = handled;
-        hasAction(MinecraftAccess.CLIENT.options.keyUse, UseKeyEvent::new);
+        hasAction(MinecraftAccess.CLIENT().options.keyUse, UseKeyEvent::new);
     }
 
     public static void onPickBlock() {
@@ -70,7 +70,7 @@ public final class KeybindingEvents {
             handled = true;
         }
         pickBlockHandled = handled;
-        hasAction(MinecraftAccess.CLIENT.options.keyPickItem, PickItemKeyEvent::new);
+        hasAction(MinecraftAccess.CLIENT().options.keyPickItem, PickItemKeyEvent::new);
     }
 
     public static void onSwapHands() {
@@ -81,7 +81,7 @@ public final class KeybindingEvents {
             handled = true;
         }
         swapHandsHandled = handled;
-        hasAction(MinecraftAccess.CLIENT.options.keySwapOffhand, SwapHandsKeyEvent::new);
+        hasAction(MinecraftAccess.CLIENT().options.keySwapOffhand, SwapHandsKeyEvent::new);
     }
 
     public static void onDrop() {
@@ -92,7 +92,7 @@ public final class KeybindingEvents {
             handled = true;
         }
         dropHandled = handled;
-        hasAction(MinecraftAccess.CLIENT.options.keyDrop, DropKeyEvent::new);
+        hasAction(MinecraftAccess.CLIENT().options.keyDrop, DropKeyEvent::new);
     }
 
     
@@ -100,14 +100,14 @@ public final class KeybindingEvents {
         boolean dispatchStateClear = EventPhase.isDispatchStateClear();
         int slot = nextHotbarSlot++;
         if (!dispatchStateClear && slot < 0) return;
-        if (slot >= MinecraftAccess.CLIENT.options.keyHotbarSlots.length) return;
-        hasAction(MinecraftAccess.CLIENT.options.keyHotbarSlots[slot], clickCount -> new HotbarKeyEvent(slot, clickCount));
+        if (slot >= MinecraftAccess.CLIENT().options.keyHotbarSlots.length) return;
+        hasAction(MinecraftAccess.CLIENT().options.keyHotbarSlots[slot], clickCount -> new HotbarKeyEvent(slot, clickCount));
     }
 
     
     private static void hasAction(KeyMapping binding, IntFunction<KeybindingEvent> factory) {
         boolean dispatchState = EventPhase.getDispatchState();
-        if (EchoClient.eventsDisabled || binding == null || MinecraftAccess.CLIENT.player == null) return;
+        if (EchoClient.eventsDisabled || binding == null || MinecraftAccess.CLIENT().player == null) return;
         KeyBindingAccessor accessor = (KeyBindingAccessor) binding;
         KeybindingEvent event = factory.apply(accessor.getTimesPressed());
         int clickCount;

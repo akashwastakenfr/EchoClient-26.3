@@ -30,17 +30,17 @@ public final class LatencyTracker extends ClientHandler {
 
     @Subscribe
     private void onTick(ClientTickEvent event) {
-        if (CLIENT.player == null || CLIENT.getConnection() == null) {
+        if (CLIENT().player == null || CLIENT().getConnection() == null) {
             clearSamples();
             return;
         }
-        if (CLIENT.getDebugOverlay().showNetworkCharts()) {
+        if (CLIENT().getDebugOverlay().showNetworkCharts()) {
             return;
         }
         if (++ticks % PROBE_INTERVAL_TICKS != 0) {
             return;
         }
-        CLIENT.getConnection().send(new ServerboundPingRequestPacket(Util.getMillis()));
+        CLIENT().getConnection().send(new ServerboundPingRequestPacket(Util.getMillis()));
     }
 
     @Subscribe

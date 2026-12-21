@@ -9,7 +9,7 @@ public final class PlayerLatency {
 
     
     public static int milliseconds() {
-        Minecraft client = MinecraftAccess.CLIENT;
+        Minecraft client = MinecraftAccess.CLIENT();
         if (client.player == null || client.getConnection() == null) {
             return 0;
         }

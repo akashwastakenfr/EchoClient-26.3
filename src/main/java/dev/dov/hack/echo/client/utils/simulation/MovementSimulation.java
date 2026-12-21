@@ -23,12 +23,12 @@ public final class MovementSimulation implements MinecraftAccess {
     }
 
     public static double attackRange() {
-        return CLIENT.player == null ? 3.0 : CLIENT.player.entityInteractionRange();
+        return MinecraftAccess.CLIENT().player == null ? 3.0 : MinecraftAccess.CLIENT().player.entityInteractionRange();
     }
 
     public static List<FallSample> fallSamples(int glideTicks) {
-        LocalPlayer player = CLIENT.player;
-        if (player == null || CLIENT.level == null) {
+        LocalPlayer player = MinecraftAccess.CLIENT().player;
+        if (player == null || MinecraftAccess.CLIENT().level == null) {
             return List.of();
         }
         if (player != sampledPlayer || player.tickCount != sampledAge) {
@@ -42,10 +42,10 @@ public final class MovementSimulation implements MinecraftAccess {
     private static List<FallSample> sampleFall(LocalPlayer player, int glideTicks) {
         List<FallSample> samples = new ArrayList<>(21);
         samples.add(new FallSample(0, player.getEyePosition(), player.onGround(), player.isFallFlying(), player.fallDistance));
-        if (player.onGround() || CLIENT.level == null) {
+        if (player.onGround() || MinecraftAccess.CLIENT().level == null) {
             return samples;
         }
-        SimulatedPlayer simulation = PlayerPrediction.forWorld(CLIENT.level);
+        SimulatedPlayer simulation = PlayerPrediction.forWorld(MinecraftAccess.CLIENT().level);
         try {
             simulation.copyFrom(player, player.getDeltaMovement(), player.getYRot(), player.getXRot(), player.zza, player.xxa, player.input.keyPresses.jump());
             double fallDistance = player.fallDistance;

@@ -30,10 +30,10 @@ public final class PlacementTargets implements MinecraftAccess {
     }
 
     public static PlacementTarget find(BlockPos position, boolean requireVisible, boolean allowPartialSupport, boolean ignoreEntities) {
-        if (position == null || CLIENT.level == null || CLIENT.player == null) {
+        if (position == null || MinecraftAccess.CLIENT().level == null || MinecraftAccess.CLIENT().player == null) {
             return null;
         }
-        Vec3 eye = CLIENT.player.getEyePosition();
+        Vec3 eye = MinecraftAccess.CLIENT().player.getEyePosition();
         PlacementTarget nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         if (requireVisible) {
@@ -63,17 +63,17 @@ public final class PlacementTargets implements MinecraftAccess {
     }
 
     private static PlacementTarget findReplaceableOutline(Vec3 eye, BlockPos position) {
-        BlockState state = CLIENT.level.getBlockState(position);
+        BlockState state = MinecraftAccess.CLIENT().level.getBlockState(position);
         if (!state.canBeReplaced()) {
             return null;
         }
-        VoxelShape shape = state.getShape(CLIENT.level, position);
+        VoxelShape shape = state.getShape(MinecraftAccess.CLIENT().level, position);
         if (shape.isEmpty()) {
             return null;
         }
         for (AABB bounds : shape.toAabbs()) {
             Vec3 center = new Vec3(position.getX() + (bounds.minX + bounds.maxX) * 0.5, position.getY() + (bounds.minY + bounds.maxY) * 0.5, position.getZ() + (bounds.minZ + bounds.maxZ) * 0.5);
-            BlockHitResult hit = CLIENT.level.clip(new ClipContext(eye, center, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
+            BlockHitResult hit = MinecraftAccess.CLIENT().level.clip(new ClipContext(eye, center, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(position)) {
                 return new PlacementTarget(position, hit);
             }
@@ -86,7 +86,7 @@ public final class PlacementTargets implements MinecraftAccess {
     }
 
     public static boolean hasSupport(BlockPos position, boolean allowPartialSupport) {
-        if (position == null || CLIENT.level == null) {
+        if (position == null || MinecraftAccess.CLIENT().level == null) {
             return false;
         }
         for (Direction direction : Direction.values()) {
@@ -98,22 +98,22 @@ public final class PlacementTargets implements MinecraftAccess {
     }
 
     public static boolean supportsFace(BlockPos position, Direction face, boolean allowPartialSupport) {
-        BlockState state = CLIENT.level.getBlockState(position);
-        if (state.isFaceSturdy(CLIENT.level, position, face)) {
+        BlockState state = MinecraftAccess.CLIENT().level.getBlockState(position);
+        if (state.isFaceSturdy(MinecraftAccess.CLIENT().level, position, face)) {
             return true;
         }
         return allowPartialSupport && !state.canBeReplaced()
-                && !state.getShape(CLIENT.level, position).isEmpty()
-                && !state.getCollisionShape(CLIENT.level, position).isEmpty();
+                && !state.getShape(MinecraftAccess.CLIENT().level, position).isEmpty()
+                && !state.getCollisionShape(MinecraftAccess.CLIENT().level, position).isEmpty();
     }
 
     private static PlacementTarget findAgainstNeighbor(Vec3 eye, BlockPos position, BlockPos neighbor, Direction neighborDirection, Direction face, boolean requireVisible, boolean ignoreEntities) {
-        VoxelShape outline = CLIENT.level.getBlockState(neighbor).getShape(CLIENT.level, neighbor);
+        VoxelShape outline = MinecraftAccess.CLIENT().level.getBlockState(neighbor).getShape(MinecraftAccess.CLIENT().level, neighbor);
         if (outline.isEmpty()) {
             return null;
         }
         AABB bounds = outline.bounds().move(neighbor);
-        double reachSquared = Mth.square(CLIENT.player.blockInteractionRange());
+        double reachSquared = Mth.square(MinecraftAccess.CLIENT().player.blockInteractionRange());
         for (double[] offset : FACE_SAMPLES) {
             Vec3 point = PlacementRaycasts.pointOnFace(bounds, face, offset[0], offset[1]);
             BlockHitResult hit = new BlockHitResult(point, face, neighbor, false);

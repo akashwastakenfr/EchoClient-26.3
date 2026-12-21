@@ -30,7 +30,7 @@ public class AttackCooldownTracker extends ClientHandler {
 
     
     public static int remainingAttackCooldown(LivingEntity entity) {
-        if (entity == null || CLIENT.player == null) {
+        if (entity == null || CLIENT().player == null) {
             return 0;
         }
         int remaining = ATTACK_COOLDOWN_TICKS - ticksSinceAttack(entity);
@@ -43,19 +43,19 @@ public class AttackCooldownTracker extends ClientHandler {
 
     
     public static int confirmedDamageDelayTicks(LivingEntity entity) {
-        if (entity == null || CLIENT.player == null) {
+        if (entity == null || CLIENT().player == null) {
             return 0;
         }
         Integer confirmedAt = damageTicks.get(entity.getId());
         if (confirmedAt == null || !attackTicks.containsKey(entity.getUUID())) {
             return 0;
         }
-        int ticksSinceConfirmation = CLIENT.player.tickCount - confirmedAt;
+        int ticksSinceConfirmation = CLIENT().player.tickCount - confirmedAt;
         return Math.max(0, ticksSinceAttack(entity) - ticksSinceConfirmation - latencyTicks());
     }
 
     public static boolean hasNonFireHurtWindow(LivingEntity entity) {
-        if (entity == null || CLIENT.player == null || !allowsHurtTimePrediction()) {
+        if (entity == null || CLIENT().player == null || !allowsHurtTimePrediction()) {
             return false;
         }
         DamageSource source = entity.getLastDamageSource();
@@ -65,7 +65,7 @@ public class AttackCooldownTracker extends ClientHandler {
     }
 
     private static boolean ignoresHurtTime(DamageSource source) {
-        if (source.getEntity() == CLIENT.player) {
+        if (source.getEntity() == CLIENT().player) {
             return false;
         }
         if (source.is(DamageTypeTags.IS_FIRE)) {
@@ -78,7 +78,7 @@ public class AttackCooldownTracker extends ClientHandler {
 
     private static int ticksSinceAttack(LivingEntity entity) {
         Long attackedAt = attackTicks.get(entity.getUUID());
-        return attackedAt == null ? Integer.MAX_VALUE : (int) ((long) CLIENT.player.tickCount - attackedAt);
+        return attackedAt == null ? Integer.MAX_VALUE : (int) ((long) CLIENT().player.tickCount - attackedAt);
     }
 
     private static int latencyTicks() {
@@ -86,25 +86,25 @@ public class AttackCooldownTracker extends ClientHandler {
     }
 
     private static boolean allowsHurtTimePrediction() {
-        if (CLIENT.getConnection() == null) {
+        if (CLIENT().getConnection() == null) {
             return false;
         }
-        String brand = CLIENT.getConnection().serverBrand();
+        String brand = CLIENT().getConnection().serverBrand();
         return ServerBrandPolicy.allowsHurtTimePrediction(brand);
     }
 
     @Subscribe
     private void onAttack(EntityAttackEvent.Post event) {
-        if (CLIENT.player != null && event.getTarget() instanceof LivingEntity target) {
-            attackTicks.put(target.getUUID(), (long) CLIENT.player.tickCount);
+        if (CLIENT().player != null && event.getTarget() instanceof LivingEntity target) {
+            attackTicks.put(target.getUUID(), (long) CLIENT().player.tickCount);
         }
     }
 
     @Subscribe
     private void onPacketReceived(PacketReceiveEvent event) {
         if (event.getPacket() instanceof ClientboundDamageEventPacket damage) {
-            if (CLIENT.player != null && damage.sourceCauseId() == CLIENT.player.getId()) {
-                damageTicks.put(damage.entityId(), CLIENT.player.tickCount);
+            if (CLIENT().player != null && damage.sourceCauseId() == CLIENT().player.getId()) {
+                damageTicks.put(damage.entityId(), CLIENT().player.tickCount);
             }
             return;
         }

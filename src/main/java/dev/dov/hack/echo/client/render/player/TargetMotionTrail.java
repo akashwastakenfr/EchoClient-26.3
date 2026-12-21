@@ -17,7 +17,9 @@ import net.minecraft.world.entity.LivingEntity;
 import dev.dov.hack.echo.client.render.player.EntityMaterialSettings;
 
 public class TargetMotionTrail {
-    private static final Minecraft CLIENT = Minecraft.getInstance();
+    private static Minecraft CLIENT() {
+        return Minecraft.getInstance();
+    }
     private static final double FULL_CIRCLE = Math.PI * 2;
     private static final double HEIGHT_PERIOD_SECONDS = 1.7;
     private static final double HEIGHT_FRACTION = 0.9;
@@ -48,7 +50,7 @@ public class TargetMotionTrail {
     }
 
     public void render(WorldRenderEvent event) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (CLIENT().player == null || CLIENT().level == null) {
             return;
         }
         LivingEntity target = TargetSelection.recentlyAttacked(400);

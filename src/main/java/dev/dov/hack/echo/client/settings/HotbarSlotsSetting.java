@@ -18,8 +18,8 @@ public class HotbarSlotsSetting extends Setting implements MinecraftAccess {
             if (selected) { anySelected = true; break; }
         }
         if (!anySelected) return true;
-        if (CLIENT.player == null) return false;
-        return selectedSlots[CLIENT.player.getInventory().getSelectedSlot()];
+        if (MinecraftAccess.CLIENT().player == null) return false;
+        return selectedSlots[MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot()];
     }
 
     public int chooseSelectedSlot() {

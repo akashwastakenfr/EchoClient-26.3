@@ -13,13 +13,13 @@ public final class MovementVectors implements MinecraftAccess {
 
     
     public static float yawFromInput(float forward, float sideways) {
-        return CLIENT.player.getYRot() + (float) Math.toDegrees(Mth.atan2((double) -sideways, (double) forward));
+        return MinecraftAccess.CLIENT().player.getYRot() + (float) Math.toDegrees(Mth.atan2((double) -sideways, (double) forward));
     }
 
     
     public static double directionRadians() {
         int counter = EntityInteractions.getInteractionCounterFallbackValue();
-        float yaw = CLIENT.player.getYRot();
+        float yaw = MinecraftAccess.CLIENT().player.getYRot();
         Input input = Input.EMPTY;
         if (counter != 0 && input.forward()) {
             yaw += 0.0F;
@@ -64,8 +64,8 @@ public final class MovementVectors implements MinecraftAccess {
             return;
         }
         double direction = directionRadians();
-        CLIENT.player.setDeltaMovement(
-                (double) (-Mth.sin((double) (float) direction) * speed), CLIENT.player.getDeltaMovement().y, (double) (Mth.cos((double) (float) direction) * speed));
+        MinecraftAccess.CLIENT().player.setDeltaMovement(
+                (double) (-Mth.sin((double) (float) direction) * speed), MinecraftAccess.CLIENT().player.getDeltaMovement().y, (double) (Mth.cos((double) (float) direction) * speed));
     }
 
     
@@ -74,7 +74,7 @@ public final class MovementVectors implements MinecraftAccess {
             return;
         }
         double direction = directionRadians();
-        CLIENT.player.setDeltaMovement(
-                CLIENT.player.getDeltaMovement().x - Math.sin(direction) * (double) speed, CLIENT.player.getDeltaMovement().y, CLIENT.player.getDeltaMovement().z + Math.cos(direction) * (double) speed);
+        MinecraftAccess.CLIENT().player.setDeltaMovement(
+                MinecraftAccess.CLIENT().player.getDeltaMovement().x - Math.sin(direction) * (double) speed, MinecraftAccess.CLIENT().player.getDeltaMovement().y, MinecraftAccess.CLIENT().player.getDeltaMovement().z + Math.cos(direction) * (double) speed);
     }
 }

@@ -17,7 +17,9 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 
 public class TextureResources {
-    private static final Minecraft CLIENT = Minecraft.getInstance();
+    private static Minecraft CLIENT() {
+        return Minecraft.getInstance();
+    }
     private static final Map<String, TextureView> playerHeads = new HashMap<>();
 
     private TextureResources() {
@@ -58,12 +60,12 @@ public class TextureResources {
     }
 
     private static NativeImage readImage(Identifier skin) {
-        AbstractTexture texture = CLIENT.getTextureManager().getTexture(skin);
+        AbstractTexture texture = CLIENT().getTextureManager().getTexture(skin);
         if (texture instanceof DynamicTexture imageTexture && imageTexture.getPixels() != null) {
             return copyImage(imageTexture.getPixels());
         }
         try {
-            Optional<Resource> resource = CLIENT.getResourceManager().getResource(skin);
+            Optional<Resource> resource = CLIENT().getResourceManager().getResource(skin);
             if (resource.isEmpty()) {
                 return null;
             }

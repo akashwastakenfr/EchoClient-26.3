@@ -141,7 +141,7 @@ public final class CachedPlayerTargets {
         }
 
         private boolean hasMoved(Player player) {
-            if (CLIENT.getConnection() == null) {
+            if (CLIENT().getConnection() == null) {
                 return false;
             }
             if (player.xo != player.getX() || player.zo != player.getZ()) {
@@ -168,10 +168,10 @@ public final class CachedPlayerTargets {
             if (!Targets.antiBotChecks.isSelected(name())) {
                 return false;
             }
-            if (CLIENT.getConnection() == null) {
+            if (CLIENT().getConnection() == null) {
                 return false;
             }
-            return CLIENT.getConnection().getPlayerInfo(player.getUUID()) == null;
+            return CLIENT().getConnection().getPlayerInfo(player.getUUID()) == null;
         }
     }
     private static final class TextureProfileRule implements PlayerRule {

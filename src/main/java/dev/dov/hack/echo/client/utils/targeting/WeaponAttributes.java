@@ -90,14 +90,14 @@ public final class WeaponAttributes implements MinecraftAccess {
 
     
     public static void performPiercingAttack() {
-        if (CLIENT.player == null || CLIENT.gameMode == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().gameMode == null) {
             return;
         }
-        PiercingWeapon weapon = CLIENT.player.getMainHandItem().get(DataComponents.PIERCING_WEAPON);
+        PiercingWeapon weapon = MinecraftAccess.CLIENT().player.getMainHandItem().get(DataComponents.PIERCING_WEAPON);
         if (weapon == null) {
             return;
         }
-        ((ClientPlayerInteractionManagerAccessor) CLIENT.gameMode).invokePiercingAttack(SwingAnimation.DEFAULT, weapon);
-        CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        ((ClientPlayerInteractionManagerAccessor) MinecraftAccess.CLIENT().gameMode).invokePiercingAttack(SwingAnimation.DEFAULT, weapon);
+        MinecraftAccess.CLIENT().player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
     }
 }

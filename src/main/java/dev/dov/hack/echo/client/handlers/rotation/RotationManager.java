@@ -197,7 +197,7 @@ public final class RotationManager extends ClientHandler {
         Rotation current = settings.visibility() == RotationVisibility.SILENT && silentActive ? currentRotation : playerRotation();
         if (request.settings() != null && request.settings().visibility() != settings.visibility()) resetMouseInjection();
         request.settings(settings);
-        request.target(Rotation.lookingAt(CLIENT.player.getEyePosition(targetTickDelta(settings)), point).relativeTo(current), entity);
+        request.target(Rotation.lookingAt(CLIENT().player.getEyePosition(targetTickDelta(settings)), point).relativeTo(current), entity);
         request.refreshedTick(updateTick);
         request.returning(false);
     }
@@ -320,11 +320,11 @@ public final class RotationManager extends ClientHandler {
         if (settings.visibility() == RotationVisibility.SILENT || activeRequest.returning()) {
             applyQuantized(stepped);
         } else {
-            boolean fineScale = CLIENT.options.getCameraType().isFirstPerson() && CLIENT.player.isScoping();
+            boolean fineScale = CLIENT().options.getCameraType().isFirstPerson() && CLIENT().player.isScoping();
             float step = MouseSensitivity.angularStep(fineScale);
             if (step > 1.0E-5F) {
-                boolean invertX = CLIENT.options.invertMouseX().get();
-                boolean invertY = CLIENT.options.invertMouseY().get();
+                boolean invertX = CLIENT().options.invertMouseX().get();
+                boolean invertY = CLIENT().options.invertMouseY().get();
                 float pendingYaw = pendingMouseX * (invertX ? -step : step);
                 float pendingPitch = pendingMouseY * (invertY ? -step : step);
                 float mouseX = (Mth.wrapDegrees(stepped.yaw() - current.yaw()) - pendingYaw) / step + mouseRemainderX;
@@ -380,26 +380,26 @@ public final class RotationManager extends ClientHandler {
     }
 
     private void stopSilentRotation() {
-        if (!silentActive || CLIENT.player == null) { silentActive = false; return; }
-        float playerYaw = CLIENT.player.getYRot();
+        if (!silentActive || CLIENT().player == null) { silentActive = false; return; }
+        float playerYaw = CLIENT().player.getYRot();
         float nearestYaw = currentRotation.yaw() + Mth.wrapDegrees(playerYaw - currentRotation.yaw());
         float offset = nearestYaw - playerYaw;
         if (offset != 0.0F) {
-            CLIENT.player.yRotO += offset;
-            CLIENT.player.yBob += offset;
-            CLIENT.player.yBobO += offset;
-            CLIENT.player.yBodyRot += offset;
-            CLIENT.player.yBodyRotO += offset;
-            CLIENT.player.yHeadRot += offset;
-            CLIENT.player.yHeadRotO += offset;
-            CLIENT.player.setYRot(nearestYaw);
+            CLIENT().player.yRotO += offset;
+            CLIENT().player.yBob += offset;
+            CLIENT().player.yBobO += offset;
+            CLIENT().player.yBodyRot += offset;
+            CLIENT().player.yBodyRotO += offset;
+            CLIENT().player.yHeadRot += offset;
+            CLIENT().player.yHeadRotO += offset;
+            CLIENT().player.setYRot(nearestYaw);
         }
-        updateCurrent(new Rotation(nearestYaw, CLIENT.player.getXRot()));
+        updateCurrent(new Rotation(nearestYaw, CLIENT().player.getXRot()));
         silentActive = false;
     }
 
     private void prepareSilentRotation() {
-        if (silentActive || CLIENT.player == null) return;
+        if (silentActive || CLIENT().player == null) return;
         updateCurrent(playerRotation());
         sensitivity.reset();
     }
@@ -435,22 +435,22 @@ public final class RotationManager extends ClientHandler {
     }
 
     private Rotation playerRotation() {
-        return CLIENT.player == null ? new Rotation(0.0F, 0.0F) : new Rotation(CLIENT.player.getYRot(), CLIENT.player.getXRot());
+        return CLIENT().player == null ? new Rotation(0.0F, 0.0F) : new Rotation(CLIENT().player.getYRot(), CLIENT().player.getXRot());
     }
 
-    private boolean hasPlayerAndWorld() { return CLIENT.player != null && CLIENT.level != null; }
+    private boolean hasPlayerAndWorld() { return CLIENT().player != null && CLIENT().level != null; }
 
     private float targetTickDelta(RotationSettings settings) {
-        return settings.visibility() == RotationVisibility.SILENT ? 1.0F : CLIENT.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return settings.visibility() == RotationVisibility.SILENT ? 1.0F : CLIENT().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     private void synchronizeContext() {
-        if (trackedPlayer != CLIENT.player || trackedWorld != CLIENT.level) {
-            trackedPlayer = CLIENT.player;
-            trackedWorld = CLIENT.level;
+        if (trackedPlayer != CLIENT().player || trackedWorld != CLIENT().level) {
+            trackedPlayer = CLIENT().player;
+            trackedWorld = CLIENT().level;
             reset();
         }
-        trackedPlayer = CLIENT.player;
-        trackedWorld = CLIENT.level;
+        trackedPlayer = CLIENT().player;
+        trackedWorld = CLIENT().level;
     }
 }

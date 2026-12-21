@@ -32,7 +32,7 @@ public final class LaunchTrajectorySearch implements MinecraftAccess {
             velocityZ *= 0.99;
             Vec3 start = new Vec3(x, y, z);
             Vec3 end = new Vec3(x + velocityX, y + velocityY, z + velocityZ);
-            if (CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CLIENT.player)).getType() != HitResult.Type.MISS) {
+            if (MinecraftAccess.CLIENT().level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player)).getType() != HitResult.Type.MISS) {
                 return tick;
             }
             x = end.x;
@@ -189,7 +189,7 @@ public final class LaunchTrajectorySearch implements MinecraftAccess {
     private static boolean isPathClear(Vec3 origin, Vec3 inheritedVelocity, LaunchCandidate candidate, int launchDelay) {
         Vec3 velocity = LaunchTrajectoryMath.direction(candidate.yaw(), candidate.pitch()).scale(1.5).add(inheritedVelocity);
         Vec3 end = origin.add(velocity.scale(Math.max(1, candidate.meanHitTick() - launchDelay)));
-        return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CLIENT.player)).getType() == HitResult.Type.MISS;
+        return MinecraftAccess.CLIENT().level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player)).getType() == HitResult.Type.MISS;
     }
 
     private static int sampledInterceptTick(ProjectileState state, int sample, Vec3 origin, Vec3 velocity, int launchDelay, int finalTick) {

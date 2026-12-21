@@ -17,22 +17,22 @@ public abstract class PlayerRotationMixin {
     @ModifyExpressionValue(method = "aiStep", at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F", ordinal = 0))
     private float modifyTickMovementAtGetYawAtOrdinal0(float yaw) {
-        if ((Object) this != MinecraftAccess.CLIENT.player) {
+        if ((Object) this != MinecraftAccess.CLIENT().player) {
             return yaw;
         }
-        return RotationEvent.dispatch(RotationContext.HEAD, yaw, MinecraftAccess.CLIENT.player.getXRot()).getYaw();
+        return RotationEvent.dispatch(RotationContext.HEAD, yaw, MinecraftAccess.CLIENT().player.getXRot()).getYaw();
     }
 
     @Redirect(method = {"causeExtraKnockback", "doSweepAttack"}, at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"))
     private float redirectKnockbackTargetAtGetYaw(Player player) {
-        return player != MinecraftAccess.CLIENT.player ? player.getYRot()
+        return player != MinecraftAccess.CLIENT().player ? player.getYRot()
             : RotationEvent.dispatch(RotationContext.ATTACK, player.getYRot(), player.getXRot()).getYaw();
     }
 
     @Redirect(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 redirectKnockbackTargetAtMultiply(Vec3 velocity, double x, double y, double z) {
-        if (!EchoClient.eventsDisabled && (Object) this == MinecraftAccess.CLIENT.player
+        if (!EchoClient.eventsDisabled && (Object) this == MinecraftAccess.CLIENT().player
                 && EchoClient.ModuleManager != null) {
             KeepSprint keepSprint = (KeepSprint) EchoClient.ModuleManager.findFeature(KeepSprint.class);
             if (keepSprint != null && keepSprint.isEnabled()) {

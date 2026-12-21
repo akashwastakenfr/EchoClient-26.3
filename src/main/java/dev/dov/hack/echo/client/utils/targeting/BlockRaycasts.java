@@ -19,29 +19,29 @@ public final class BlockRaycasts implements MinecraftAccess {
 
     
     public static BlockHitResult raycast(float yaw, float pitch) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return null;
         }
-        return raycast(CLIENT.player.getEyePosition(1.0F), yaw, pitch);
+        return raycast(MinecraftAccess.CLIENT().player.getEyePosition(1.0F), yaw, pitch);
     }
 
     
     public static BlockHitResult raycast(Vec3 origin, float yaw, float pitch) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return null;
         }
         Vec3 end = origin.add(Vec3.directionFromRotation(pitch, yaw)
-                .scale(CLIENT.player.blockInteractionRange()));
-        return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
+                .scale(MinecraftAccess.CLIENT().player.blockInteractionRange()));
+        return MinecraftAccess.CLIENT().level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player));
     }
 
     
     public static HitResult raycastTo(Vec3 end, float tickDelta) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return null;
         }
-        Vec3 origin = CLIENT.player.getEyePosition(tickDelta);
-        return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
+        Vec3 origin = MinecraftAccess.CLIENT().player.getEyePosition(tickDelta);
+        return MinecraftAccess.CLIENT().level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player));
     }
 
     
@@ -55,18 +55,18 @@ public final class BlockRaycasts implements MinecraftAccess {
         if (requireSameSide && actual.getDirection() != expected.getDirection()) {
             return false;
         }
-        Vec3 origin = CLIENT.player.getEyePosition(1.0F);
-        return ProjectileUtil.getEntityHitResult(CLIENT.player, origin, actual.getLocation(), new AABB(origin, actual.getLocation()).inflate(1.0), Entity::isPickable, origin.distanceToSqr(actual.getLocation())) == null;
+        Vec3 origin = MinecraftAccess.CLIENT().player.getEyePosition(1.0F);
+        return ProjectileUtil.getEntityHitResult(MinecraftAccess.CLIENT().player, origin, actual.getLocation(), new AABB(origin, actual.getLocation()).inflate(1.0), Entity::isPickable, origin.distanceToSqr(actual.getLocation())) == null;
     }
 
     
     public static boolean intersectsBlock(float yaw, float pitch, BlockPos position) {
-        if (CLIENT.player == null || position == null) {
+        if (MinecraftAccess.CLIENT().player == null || position == null) {
             return false;
         }
-        Vec3 origin = CLIENT.player.getEyePosition(1.0F);
+        Vec3 origin = MinecraftAccess.CLIENT().player.getEyePosition(1.0F);
         Vec3 direction = Vec3.directionFromRotation(pitch, yaw);
-        Vec3 end = origin.add(direction.scale(CLIENT.player.blockInteractionRange()));
+        Vec3 end = origin.add(direction.scale(MinecraftAccess.CLIENT().player.blockInteractionRange()));
         return new AABB(position).inflate(1.0E-4).clip(origin, end).isPresent();
     }
 }

@@ -15,7 +15,7 @@ public abstract class LivingEntityRenderRotationMixin {
     @ModifyExpressionValue(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getXRot(F)F"))
     private float modifyUpdateRenderStateAtGetLerpedPitch(float pitch, LivingEntity entity, LivingEntityRenderState state, float tickProgress) {
-        if (entity != MinecraftAccess.CLIENT.player || MinecraftAccess.CLIENT.options.getCameraType().isFirstPerson()) {
+        if (entity != MinecraftAccess.CLIENT().player || MinecraftAccess.CLIENT().options.getCameraType().isFirstPerson()) {
             return pitch;
         }
         return RotationEvent.dispatch(RotationContext.RENDER_PITCH, entity.getYRot(), pitch, tickProgress).getPitch();

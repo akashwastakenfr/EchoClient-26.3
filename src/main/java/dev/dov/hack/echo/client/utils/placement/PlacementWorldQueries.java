@@ -24,17 +24,17 @@ public final class PlacementWorldQueries implements MinecraftAccess {
     }
 
     public static boolean isBlock(BlockPos position, Block block) {
-        return CLIENT.level.getBlockState(position).getBlock() == block;
+        return MinecraftAccess.CLIENT().level.getBlockState(position).getBlock() == block;
     }
 
     public static boolean isChargedRespawnAnchor(BlockPos position) {
         return isBlock(position, Blocks.RESPAWN_ANCHOR)
-                && CLIENT.level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE) != 0;
+                && MinecraftAccess.CLIENT().level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE) != 0;
     }
 
     public static boolean isUnchargedRespawnAnchor(BlockPos position) {
         return isBlock(position, Blocks.RESPAWN_ANCHOR)
-                && CLIENT.level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE) == 0;
+                && MinecraftAccess.CLIENT().level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE) == 0;
     }
 
     public static boolean isEndCrystalBase(BlockState state) {
@@ -42,32 +42,32 @@ public final class PlacementWorldQueries implements MinecraftAccess {
     }
 
     public static BlockPos placementPosition(BlockHitResult hit) {
-        return new BlockPlaceContext(CLIENT.player, InteractionHand.MAIN_HAND, CLIENT.player.getMainHandItem(), hit).getClickedPos();
+        return new BlockPlaceContext(MinecraftAccess.CLIENT().player, InteractionHand.MAIN_HAND, MinecraftAccess.CLIENT().player.getMainHandItem(), hit).getClickedPos();
     }
 
     public static InteractionResult interactMainHand(BlockHitResult hit, boolean swing) {
-        if (CLIENT.player == null || CLIENT.gameMode == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().gameMode == null) {
             return InteractionResult.PASS;
         }
-        InteractionResult result = CLIENT.gameMode.useItemOn(CLIENT.player, InteractionHand.MAIN_HAND, hit);
+        InteractionResult result = MinecraftAccess.CLIENT().gameMode.useItemOn(MinecraftAccess.CLIENT().player, InteractionHand.MAIN_HAND, hit);
         if (result.consumesAction() && swing && result instanceof InteractionResult.Success success) {
             InteractionResult.SwingSource source = success.swingSource();
             if (source == InteractionResult.SwingSource.PREDICTED || source == InteractionResult.SwingSource.SERVER_ONLY) {
-                CLIENT.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+                MinecraftAccess.CLIENT().player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             }
         }
         return result;
     }
 
     public static boolean hasOtherLivingEntity(BlockPos position, BlockState state) {
-        if (CLIENT.level == null || position == null || state == null) {
+        if (MinecraftAccess.CLIENT().level == null || position == null || state == null) {
             return false;
         }
-        return !CLIENT.level.getEntitiesOfClass(LivingEntity.class, new AABB(position), PlacementWorldQueries::isOtherLivingEntity).isEmpty();
+        return !MinecraftAccess.CLIENT().level.getEntitiesOfClass(LivingEntity.class, new AABB(position), PlacementWorldQueries::isOtherLivingEntity).isEmpty();
     }
 
     private static boolean isOtherLivingEntity(LivingEntity entity) {
-        return entity != CLIENT.player;
+        return entity != MinecraftAccess.CLIENT().player;
     }
 
     public static boolean hasOtherLivingEntity(BlockPos position, Block block) {
@@ -75,21 +75,21 @@ public final class PlacementWorldQueries implements MinecraftAccess {
     }
 
     public static boolean intersectsPlayer(BlockPos position) {
-        return CLIENT.player != null && position != null && CLIENT.player.getBoundingBox().intersects(new AABB(position));
+        return MinecraftAccess.CLIENT().player != null && position != null && MinecraftAccess.CLIENT().player.getBoundingBox().intersects(new AABB(position));
     }
 
     public static boolean hasBlockingEntity(BlockPos position) {
-        if (position == null || CLIENT.level == null) {
+        if (position == null || MinecraftAccess.CLIENT().level == null) {
             return false;
         }
         return hasBlockingEntity(new AABB(position));
     }
 
     public static boolean hasBlockingEntity(AABB bounds) {
-        if (bounds == null || CLIENT.level == null) {
+        if (bounds == null || MinecraftAccess.CLIENT().level == null) {
             return false;
         }
-        for (Entity entity : CLIENT.level.getEntities(null, bounds)) {
+        for (Entity entity : MinecraftAccess.CLIENT().level.getEntities(null, bounds)) {
             if (blocksPlacement(entity)) {
                 return true;
             }
@@ -98,11 +98,11 @@ public final class PlacementWorldQueries implements MinecraftAccess {
     }
 
     private static boolean blocksPlacement(Entity entity) {
-        return entity != null && entity != CLIENT.player && !entity.isRemoved() && entity.blocksBuilding;
+        return entity != null && entity != MinecraftAccess.CLIENT().player && !entity.isRemoved() && entity.blocksBuilding;
     }
 
     public static BlockPos crosshairAdjacentPosition() {
-        HitResult target = CLIENT.hitResult;
+        HitResult target = MinecraftAccess.CLIENT().hitResult;
         if (target == null || target.getType() != HitResult.Type.BLOCK) {
             return null;
         }
@@ -111,29 +111,29 @@ public final class PlacementWorldQueries implements MinecraftAccess {
     }
 
     public static boolean isReplaceable(BlockPos position) {
-        return position != null && CLIENT.level != null && CLIENT.level.getBlockState(position).canBeReplaced();
+        return position != null && MinecraftAccess.CLIENT().level != null && MinecraftAccess.CLIENT().level.getBlockState(position).canBeReplaced();
     }
 
     public static boolean hasEntityInAirAbove(BlockPos position) {
-        if (CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().level == null) {
             return false;
         }
         BlockPos above = position.above();
-        if (!CLIENT.level.getBlockState(above).isAir()) {
+        if (!MinecraftAccess.CLIENT().level.getBlockState(above).isAir()) {
             return false;
         }
         double x = above.getX();
         double y = above.getY();
         double z = above.getZ();
-        return !CLIENT.level.getEntities(null, new AABB(x, y, z, x + 1.0, y + 2.0, z + 1.0)).isEmpty();
+        return !MinecraftAccess.CLIENT().level.getEntities(null, new AABB(x, y, z, x + 1.0, y + 2.0, z + 1.0)).isEmpty();
     }
 
     public static boolean canPlaceStack(ItemStack stack, BlockHitResult hit) {
         if (!(stack.getItem() instanceof BlockItem blockItem)) {
             return true;
         }
-        BlockPlaceContext context = new BlockPlaceContext(CLIENT.player, InteractionHand.MAIN_HAND, stack, hit);
+        BlockPlaceContext context = new BlockPlaceContext(MinecraftAccess.CLIENT().player, InteractionHand.MAIN_HAND, stack, hit);
         BlockState state = blockItem.getBlock().getStateForPlacement(context);
-        return state != null && state.canSurvive(CLIENT.level, context.getClickedPos()) && CLIENT.level.isUnobstructed(state, context.getClickedPos(), CollisionContext.placementContext(CLIENT.player));
+        return state != null && state.canSurvive(MinecraftAccess.CLIENT().level, context.getClickedPos()) && MinecraftAccess.CLIENT().level.isUnobstructed(state, context.getClickedPos(), CollisionContext.placementContext(MinecraftAccess.CLIENT().player));
     }
 }

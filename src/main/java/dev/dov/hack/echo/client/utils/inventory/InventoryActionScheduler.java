@@ -121,7 +121,7 @@ public final class InventoryActionScheduler {
     public boolean isActive() { return state != InventoryActionState.IDLE; }
 
     public void reset() {
-        if (CLIENT.player != null) { abortSilent(); }
+        if (CLIENT().player != null) { abortSilent(); }
         autoClosePending = false;
         stateDelay = 0L;
         transferTimer.reset();
@@ -139,7 +139,7 @@ public final class InventoryActionScheduler {
 
     @Subscribe
     private void onClientTick(ClientTickEvent event) {
-        if (missingWorld() || CLIENT.gameMode == null) { return; }
+        if (missingWorld() || CLIENT().gameMode == null) { return; }
         if (!enabledCondition.getAsBoolean()) {
             abortSilent();
             if (cursorBusy()) { cancelCursor(); }
@@ -223,7 +223,7 @@ public final class InventoryActionScheduler {
     private boolean ensureScreenOpen() {
         if (openMode.isSelected(OPEN_INVENTORY)) {
             if (isInventoryScreen()) { return true; }
-            MinecraftRenderState.setScreen(new InventoryScreen(CLIENT.player));
+            MinecraftRenderState.setScreen(new InventoryScreen(CLIENT().player));
             return false;
         }
         if (openMode.isSelected(DONT_OPEN)) { return isInventoryScreen(); }
@@ -241,7 +241,7 @@ public final class InventoryActionScheduler {
         if (!(screen instanceof HandledScreenAccessor accessor)) { return -1; }
         Slot slot = accessor.getFocusedSlot();
         if (slot == null || !slot.getItem().is(itemSupplier.get()) || !allowedScreenSlot(slot, target)) { return -1; }
-        return CLIENT.player.containerMenu.slots.indexOf(slot);
+        return CLIENT().player.containerMenu.slots.indexOf(slot);
     }
     private int nearestSourceIndex(int target) {
         InventoryScreenSlots.CursorTarget nearest = nearestSource(target);
@@ -251,9 +251,9 @@ public final class InventoryActionScheduler {
         if (!isInventoryScreen()) { return null; }
         InventoryScreenSlots.ScreenLayout layout = InventoryScreenSlots.layoutOf(MinecraftRenderState.getScreen());
         if (layout == null) { return null; }
-        Window window = CLIENT.getWindow();
+        Window window = CLIENT().getWindow();
         int[] origin = InventoryScreenSlots.screenOrigin(layout, window);
-        double mouseX = CLIENT.mouseHandler.xpos(), mouseY = CLIENT.mouseHandler.ypos();
+        double mouseX = CLIENT().mouseHandler.xpos(), mouseY = CLIENT().mouseHandler.ypos();
         boolean creative = MinecraftRenderState.getScreen() instanceof CreativeModeInventoryScreen;
         return InventoryScreenSlots.nearestItem(layout.handler().slots, itemSupplier.get(), creative, origin[0], origin[1], window, mouseX, mouseY, slot -> allowedScreenSlot(slot, target));
     }
@@ -266,7 +266,7 @@ public final class InventoryActionScheduler {
     private int firstSource(int target) {
         for (int screenSlot = 9; screenSlot < (allowHotbarSource ? 45 : 36); screenSlot++) {
             int inventorySlot = screenSlot >= 36 ? screenSlot - 36 : screenSlot;
-            if (allowedInventorySlot(inventorySlot, target) && CLIENT.player.getInventory().getItem(inventorySlot).is(itemSupplier.get())) {
+            if (allowedInventorySlot(inventorySlot, target) && CLIENT().player.getInventory().getItem(inventorySlot).is(itemSupplier.get())) {
                 return screenSlot;
             }
         }
@@ -275,28 +275,28 @@ public final class InventoryActionScheduler {
     private int randomSource(int target) {
         List<Integer> candidates = new ArrayList<>();
         for (int slot = 0; slot < 36; slot++) {
-            if (allowedInventorySlot(slot, target) && CLIENT.player.getInventory().getItem(slot).is(itemSupplier.get())) {
+            if (allowedInventorySlot(slot, target) && CLIENT().player.getInventory().getItem(slot).is(itemSupplier.get())) {
                 candidates.add(screenSlot(slot));
             }
         }
         return candidates.isEmpty() ? -1 : candidates.get(random.nextInt(candidates.size()));
     }
     private boolean hasBlockingScreen() { return MinecraftRenderState.getScreen() != null && !isInventoryScreen(); }
-    private boolean hasCursorStack() { return !CLIENT.player.containerMenu.getCarried().isEmpty(); }
+    private boolean hasCursorStack() { return !CLIENT().player.containerMenu.getCarried().isEmpty(); }
     private boolean isInventoryScreen() {
         return MinecraftRenderState.getScreen() instanceof InventoryScreen
                 || MinecraftRenderState.getScreen() instanceof CreativeModeInventoryScreen;
     }
-    private boolean missingWorld() { return CLIENT.player == null || CLIENT.level == null; }
+    private boolean missingWorld() { return CLIENT().player == null || CLIENT().level == null; }
 
     private void transfer(int source, int target) { transfer(source, target, true); }
     private void transfer(int source, int target, boolean scheduleClose) {
         Item item = itemSupplier.get();
         transferring = true;
         try {
-            int syncId = CLIENT.player.containerMenu.containerId;
-            if (CLIENT.player != null && CLIENT.gameMode != null) {
-                CLIENT.gameMode.handleContainerInput(syncId, source, target, ContainerInput.SWAP, CLIENT.player);
+            int syncId = CLIENT().player.containerMenu.containerId;
+            if (CLIENT().player != null && CLIENT().gameMode != null) {
+                CLIENT().gameMode.handleContainerInput(syncId, source, target, ContainerInput.SWAP, CLIENT().player);
             }
         } finally {
             transferring = false;
@@ -312,9 +312,9 @@ public final class InventoryActionScheduler {
         if (cursorBusy() || !isInventoryScreen()) { return; }
         InventoryScreenSlots.ScreenLayout layout = InventoryScreenSlots.layoutOf(MinecraftRenderState.getScreen());
         if (layout == null || source < 0 || source >= layout.handler().slots.size()) { return; }
-        Window window = CLIENT.getWindow();
+        Window window = CLIENT().getWindow();
         int[] origin = InventoryScreenSlots.screenOrigin(layout, window);
-        double mouseX = CLIENT.mouseHandler.xpos(), mouseY = CLIENT.mouseHandler.ypos();
+        double mouseX = CLIENT().mouseHandler.xpos(), mouseY = CLIENT().mouseHandler.ypos();
         boolean creative = MinecraftRenderState.getScreen() instanceof CreativeModeInventoryScreen;
         double maximum = InventoryScreenSlots.farthestDistance(layout.handler().slots, creative, origin[0], origin[1], window, mouseX, mouseY, slot -> allowedScreenSlot(slot, target));
         double[] center = InventoryScreenSlots.centerInWindow(layout.handler().slots.get(source), origin[0], origin[1], window);
@@ -324,10 +324,10 @@ public final class InventoryActionScheduler {
         cursorStartedAt = System.currentTimeMillis();
         cursorSource = source; cursorTarget = target;
         cursorMoving = true; cursorClickPending = false;
-        CLIENT.execute(() -> CLIENT.mouseHandler.releaseMouse());
+        CLIENT().execute(() -> CLIENT().mouseHandler.releaseMouse());
     }
     private void updateCursor() {
-        if (CLIENT.player == null || CLIENT.player.isDeadOrDying() || !isCursorSelection() || !isInventoryScreen()) {
+        if (CLIENT().player == null || CLIENT().player.isDeadOrDying() || !isCursorSelection() || !isInventoryScreen()) {
             cancelCursor(); return;
         }
         long elapsed = System.currentTimeMillis() - cursorStartedAt;
@@ -335,13 +335,13 @@ public final class InventoryActionScheduler {
         double eased = MathRng.smoothStep(fraction, 0.0, 1.0);
         double x = cursorStartX + (cursorEndX - cursorStartX) * eased;
         double y = cursorStartY + (cursorEndY - cursorStartY) * eased;
-        InputConstants.releaseMouse(CLIENT.getWindow(), x, y);
+        InputConstants.releaseMouse(CLIENT().getWindow(), x, y);
         if (fraction < 1.0) { return; }
         cursorMoving = false; cursorClickPending = true;
     }
     private void completeCursorTransfer() {
         InventoryScreenSlots.ScreenLayout layout = InventoryScreenSlots.layoutOf(MinecraftRenderState.getScreen());
-        if (layout == null || CLIENT.gameMode == null || cursorSource < 0 || cursorSource >= layout.handler().slots.size()
+        if (layout == null || CLIENT().gameMode == null || cursorSource < 0 || cursorSource >= layout.handler().slots.size()
                 || !targetNeedsItem(cursorTarget)) { cancelCursor(); return; }
         Slot source = layout.handler().slots.get(cursorSource);
         if (!source.getItem().is(itemSupplier.get())) { cancelCursor(); return; }
@@ -349,8 +349,8 @@ public final class InventoryActionScheduler {
         cancelCursor();
     }
     private boolean targetNeedsItem(int target) {
-        if (target == 40) { return !CLIENT.player.getOffhandItem().is(itemSupplier.get()); }
-        return target >= 0 && target <= 8 && !CLIENT.player.getInventory().getItem(target).is(itemSupplier.get());
+        if (target == 40) { return !CLIENT().player.getOffhandItem().is(itemSupplier.get()); }
+        return target >= 0 && target <= 8 && !CLIENT().player.getInventory().getItem(target).is(itemSupplier.get());
     }
     private int screenSlot(int inventorySlot) { return inventorySlot < 9 ? inventorySlot + 36 : inventorySlot; }
     private long sampleTransferDelay() { return Math.max(0L, (long) transferDelay.sampleGaussian()); }
@@ -371,13 +371,13 @@ public final class InventoryActionScheduler {
         if (closeTimer.hasElapsedMillis((double) nextCloseDelay)) { closeInventory(); }
     }
     private void closeInventory() {
-        if (CLIENT.player == null) { autoClosePending = false; return; }
-        if (isInventoryScreen()) { CLIENT.player.closeContainer(); }
-        else { sendClosePacket(CLIENT.player.containerMenu.containerId); }
+        if (CLIENT().player == null) { autoClosePending = false; return; }
+        if (isInventoryScreen()) { CLIENT().player.closeContainer(); }
+        else { sendClosePacket(CLIENT().player.containerMenu.containerId); }
         autoClosePending = false;
     }
     private static void sendClosePacket(int syncId) {
-        if (CLIENT.getConnection() != null) { CLIENT.getConnection().send(new ServerboundContainerClosePacket(syncId)); }
+        if (CLIENT().getConnection() != null) { CLIENT().getConnection().send(new ServerboundContainerClosePacket(syncId)); }
     }
     private void queueSilent(int source, int target) {
         if (isActive()) { return; }
@@ -389,7 +389,7 @@ public final class InventoryActionScheduler {
     private void advanceSilent() {
         if (state == InventoryActionState.WAIT_BEFORE_OPEN) {
             if (!silentTimer.hasElapsedMillis((double) stateDelay)) { return; }
-            CLIENT.player.sendOpenInventory();
+            CLIENT().player.sendOpenInventory();
             state = InventoryActionState.WAIT_AFTER_OPEN;
             afterOpenTimer.reset();
             return;
@@ -406,18 +406,18 @@ public final class InventoryActionScheduler {
         }
         if (state == InventoryActionState.WAIT_BEFORE_CLOSE) {
             if (!silentTimer.hasElapsedMillis((double) stateDelay)) { return; }
-            sendClosePacket(CLIENT.player.containerMenu.containerId);
+            sendClosePacket(CLIENT().player.containerMenu.containerId);
             resetSilentState();
         }
     }
     private boolean pendingTransferValid() {
         if (pendingTarget != targetSlotSupplier.getAsInt() || !targetNeedsItem(pendingTarget)
-                || pendingSource < 0 || pendingSource >= CLIENT.player.containerMenu.slots.size()) { return false; }
-        return CLIENT.player.containerMenu.slots.get(pendingSource).getItem().getItem() == itemSupplier.get();
+                || pendingSource < 0 || pendingSource >= CLIENT().player.containerMenu.slots.size()) { return false; }
+        return CLIENT().player.containerMenu.slots.get(pendingSource).getItem().getItem() == itemSupplier.get();
     }
     private void abortSilent() {
         if (state == InventoryActionState.WAIT_AFTER_OPEN || state == InventoryActionState.WAIT_BEFORE_CLOSE) {
-            sendClosePacket(CLIENT.player.containerMenu.containerId);
+            sendClosePacket(CLIENT().player.containerMenu.containerId);
         }
         resetSilentState();
     }

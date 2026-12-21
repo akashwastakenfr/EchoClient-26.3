@@ -14,14 +14,14 @@ public abstract class ItemMixin {
     @Redirect(method = "getPlayerPOVHitResult", at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"))
     private static float redirectRaycastAtGetYaw(Player player) {
-        return player != MinecraftAccess.CLIENT.player ? player.getYRot()
+        return player != MinecraftAccess.CLIENT().player ? player.getYRot()
             : RotationEvent.dispatch(RotationContext.LOOK, player.getYRot(), player.getXRot()).getYaw();
     }
 
     @Redirect(method = "getPlayerPOVHitResult", at = @At(
         value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getXRot()F"))
     private static float redirectRaycastAtGetPitch(Player player) {
-        return player != MinecraftAccess.CLIENT.player ? player.getXRot()
+        return player != MinecraftAccess.CLIENT().player ? player.getXRot()
             : RotationEvent.dispatch(RotationContext.LOOK, player.getYRot(), player.getXRot()).getPitch();
     }
 }

@@ -22,11 +22,11 @@ public class TargetSelection implements MinecraftAccess {
 
     
     public static void recordAttack(Entity entity) {
-        if (CLIENT.player == null || !(entity instanceof LivingEntity living)) {
+        if (MinecraftAccess.CLIENT().player == null || !(entity instanceof LivingEntity living)) {
             return;
         }
         lastAttackedTarget = living;
-        lastAttackTick = CLIENT.player.tickCount;
+        lastAttackTick = MinecraftAccess.CLIENT().player.tickCount;
         if (!isValidTarget(living)) {
             return;
         }
@@ -36,7 +36,7 @@ public class TargetSelection implements MinecraftAccess {
     
     public static boolean isValidTarget(LivingEntity entity) {
         if (entity == null || !entity.isAlive() || entity.isRemoved()
-                || entity.isDeadOrDying() || entity.isSpectator() || CLIENT.player == null) {
+                || entity.isDeadOrDying() || entity.isSpectator() || MinecraftAccess.CLIENT().player == null) {
             return false;
         }
         Targets targets = targets();
@@ -96,13 +96,13 @@ public class TargetSelection implements MinecraftAccess {
 
     
     public static LivingEntity findNearestTarget(Vec3 origin, float tickDelta) {
-        if (origin == null || CLIENT.level == null || CLIENT.player == null) {
+        if (origin == null || MinecraftAccess.CLIENT().level == null || MinecraftAccess.CLIENT().player == null) {
             return null;
         }
         LivingEntity nearest = null;
         double nearestDistanceSquared = Double.MAX_VALUE;
-        for (Entity entity : CLIENT.level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity living) || entity == CLIENT.player || !isValidTarget(living)) {
+        for (Entity entity : MinecraftAccess.CLIENT().level.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity living) || entity == MinecraftAccess.CLIENT().player || !isValidTarget(living)) {
                 continue;
             }
             LivingEntity resolved = resolveTarget(living);
@@ -137,10 +137,10 @@ public class TargetSelection implements MinecraftAccess {
 
     
     public static LivingEntity recentlyAttacked(int maximumAgeTicks) {
-        if (CLIENT.player == null || !isLastAttackedValid()) {
+        if (MinecraftAccess.CLIENT().player == null || !isLastAttackedValid()) {
             return null;
         }
-        if (CLIENT.player.tickCount - lastAttackTick > maximumAgeTicks) {
+        if (MinecraftAccess.CLIENT().player.tickCount - lastAttackTick > maximumAgeTicks) {
             return null;
         }
         return lastAttackedTarget;
@@ -153,13 +153,13 @@ public class TargetSelection implements MinecraftAccess {
 
     
     public static boolean hasDeadPlayerWithin(double distance) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return false;
         }
         double distanceSquared = distance * distance;
-        for (Player player : CLIENT.level.players()) {
-            if (player != CLIENT.player && player.isDeadOrDying()
-                    && CLIENT.player.distanceToSqr(player) < distanceSquared) {
+        for (Player player : MinecraftAccess.CLIENT().level.players()) {
+            if (player != MinecraftAccess.CLIENT().player && player.isDeadOrDying()
+                    && MinecraftAccess.CLIENT().player.distanceToSqr(player) < distanceSquared) {
                 return true;
             }
         }
@@ -183,8 +183,8 @@ public class TargetSelection implements MinecraftAccess {
     }
 
     private static boolean isLastAttackedValid() {
-        if (lastAttackedTarget == null || CLIENT.player == null
-                || lastAttackedTarget.level() != CLIENT.level
+        if (lastAttackedTarget == null || MinecraftAccess.CLIENT().player == null
+                || lastAttackedTarget.level() != MinecraftAccess.CLIENT().level
                 || !lastAttackedTarget.isAlive() || lastAttackedTarget.isRemoved()) {
             return false;
         }
@@ -192,12 +192,12 @@ public class TargetSelection implements MinecraftAccess {
     }
 
     private static boolean canKeepTarget(LivingEntity entity) {
-        if (entity == null || CLIENT.player == null || !entity.isAlive() || entity.isRemoved()
-                || entity.level() != CLIENT.level) {
+        if (entity == null || MinecraftAccess.CLIENT().player == null || !entity.isAlive() || entity.isRemoved()
+                || entity.level() != MinecraftAccess.CLIENT().level) {
             return false;
         }
         double range = keepTargetRange();
-        if (CLIENT.player.distanceToSqr(entity) > range * range) {
+        if (MinecraftAccess.CLIENT().player.distanceToSqr(entity) > range * range) {
             return false;
         }
         return isValidTarget(entity);

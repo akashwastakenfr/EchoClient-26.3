@@ -35,7 +35,7 @@ public abstract class PlacementSearch implements MinecraftAccess {
         double pathLength = displacement.horizontalDistance();
         AABB original = target.getBoundingBox().deflate(1.0E-4);
         int supportY = PlacementBounds.around(target, Vec3.ZERO, PlacementWorldQueries::isReplaceable).minY();
-        Vec3 playerPosition = CLIENT.player.position();
+        Vec3 playerPosition = MinecraftAccess.CLIENT().player.position();
         List<BlockPos> candidates = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (double distance = 0.25; distance <= pathLength + 5.0; distance += 0.25) {

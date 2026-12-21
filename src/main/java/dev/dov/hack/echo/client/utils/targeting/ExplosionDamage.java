@@ -32,7 +32,7 @@ public final class ExplosionDamage implements MinecraftAccess {
 
     
     public static float exposure(Vec3 explosion, AABB bounds, Entity entity, BlockPos acceptedHitBlock, BlockPos obstructionBlock) {
-        if (explosion == null || bounds == null || entity == null || CLIENT.level == null) {
+        if (explosion == null || bounds == null || entity == null || MinecraftAccess.CLIENT().level == null) {
             return 0.0F;
         }
         double stepX = 1.0 / (bounds.getXsize() * 2.0 + 1.0);
@@ -64,7 +64,7 @@ public final class ExplosionDamage implements MinecraftAccess {
         if (obstructionBlock != null && intersectsBlock(start, end, obstructionBlock)) {
             return false;
         }
-        HitResult hit = CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        HitResult hit = MinecraftAccess.CLIENT().level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         if (hit.getType() == HitResult.Type.MISS) {
             return true;
         }
@@ -78,7 +78,7 @@ public final class ExplosionDamage implements MinecraftAccess {
 
     
     public static float anchorDamage(LivingEntity entity, BlockPos anchorPosition, BlockPos obstructionBlock) {
-        if (entity == null || anchorPosition == null || CLIENT.level == null) {
+        if (entity == null || anchorPosition == null || MinecraftAccess.CLIENT().level == null) {
             return 0.0F;
         }
         Vec3 explosion = Vec3.atCenterOf(anchorPosition);
@@ -88,7 +88,7 @@ public final class ExplosionDamage implements MinecraftAccess {
 
     
     public static float crystalDamage(LivingEntity entity, Vec3 explosion) {
-        if (entity == null || explosion == null || CLIENT.level == null) {
+        if (entity == null || explosion == null || MinecraftAccess.CLIENT().level == null) {
             return 0.0F;
         }
         return reducedDamage(entity, explosion, 6.0F, 1.0F);

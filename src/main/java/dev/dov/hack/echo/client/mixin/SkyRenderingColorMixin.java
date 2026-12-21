@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SkyRenderingColorMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void onUpdateRenderStateTail(ClientLevel world, float tickProgress, Camera camera, SkyRenderState state, CallbackInfo callback) {
-        if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
+        if (!EchoClient.eventsDisabled && MinecraftAccess.CLIENT().player != null && MinecraftAccess.CLIENT().level != null
                 && EchoClient.ModuleManager != null) {
             Ambience ambience = (Ambience) EchoClient.ModuleManager.findFeature(Ambience.class);
             if (ambience != null && ambience.isEnabled() && Ambience.isFogColorEnabled()) {

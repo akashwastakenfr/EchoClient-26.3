@@ -59,31 +59,31 @@ public final class EntityPositionTracker extends ClientHandler {
 
     @Subscribe
     private void onTick(ClientTickEvent event) {
-        if (CLIENT.level == null || CLIENT.player == null) {
+        if (CLIENT().level == null || CLIENT().player == null) {
             positionHistory.clear();
             velocitySamples.clear();
             receivedVelocityPackets.clear();
             trackedWorld = null;
             return;
         }
-        if (trackedWorld != CLIENT.level) {
+        if (trackedWorld != CLIENT().level) {
             positionHistory.clear();
             velocitySamples.clear();
-            trackedWorld = CLIENT.level;
+            trackedWorld = CLIENT().level;
         }
         trackerTick++;
         ClientboundSetEntityMotionPacket packet;
         while ((packet = receivedVelocityPackets.poll()) != null) {
-            Entity entity = CLIENT.level.getEntity(packet.id());
-            if (entity instanceof Player player && player != CLIENT.player) {
+            Entity entity = CLIENT().level.getEntity(packet.id());
+            if (entity instanceof Player player && player != CLIENT().player) {
                 velocitySamples.put(player.getId(), new VelocitySample(
                         trackerTick, player.getPositionCodec().getBase(), packet.movement()));
             }
         }
 
         Set<Integer> presentPlayers = new HashSet<>();
-        for (Player player : CLIENT.level.players()) {
-            if (player == CLIENT.player) {
+        for (Player player : CLIENT().level.players()) {
+            if (player == CLIENT().player) {
                 continue;
             }
             presentPlayers.add(player.getId());

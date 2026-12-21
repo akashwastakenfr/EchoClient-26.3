@@ -151,7 +151,7 @@ public final class FullscreenEffects {
     }
 
     private static TextureView mainColorView(RenderDevice device) {
-        GpuTextureView source = MinecraftAccess.CLIENT.gameRenderer.mainRenderTarget().getColorTextureView();
+        GpuTextureView source = MinecraftAccess.CLIENT().gameRenderer.mainRenderTarget().getColorTextureView();
         if (source != cachedMinecraftView) {
             cachedMinecraftView = source;
             cachedColorView = GlTextureBridge.importColor(device, source);

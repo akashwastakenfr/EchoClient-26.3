@@ -39,10 +39,10 @@ public class ItemListSetting extends RegistryListSetting<Item> implements Minecr
         if (getSelectedCount() == 0) {
             return true;
         }
-        if (CLIENT.player == null) {
+        if (MinecraftAccess.CLIENT().player == null) {
             return false;
         }
-        ItemStack stack = CLIENT.player.getMainHandItem();
+        ItemStack stack = MinecraftAccess.CLIENT().player.getMainHandItem();
         return isEntrySelected(stack.isEmpty() ? Items.AIR : stack.getItem());
     }
 }

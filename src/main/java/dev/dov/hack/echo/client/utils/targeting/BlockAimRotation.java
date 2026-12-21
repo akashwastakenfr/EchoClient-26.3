@@ -14,7 +14,7 @@ public final class BlockAimRotation implements MinecraftAccess {
     }
 
     public static BlockHitResult findHit(BlockPos position, Vec3 referencePoint) {
-        Vec3 eye = CLIENT.player.getEyePosition(1.0F);
+        Vec3 eye = MinecraftAccess.CLIENT().player.getEyePosition(1.0F);
         BlockHitResult below = new BlockHitResult(
                 clampHorizontalPoint(position, referencePoint, position.getY()), Direction.UP, position.below(), false);
         if (BlockPlacement.facesEye(below, eye) && BlockPlacement.canSeeHit(eye, below)) {

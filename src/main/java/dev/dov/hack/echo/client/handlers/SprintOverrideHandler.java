@@ -12,24 +12,24 @@ public class SprintOverrideHandler extends ClientHandler {
 
     public static void setForceSprint(boolean force) {
         forceSprint = force;
-        if (!force || CLIENT.player == null || CLIENT.player.isSprinting()) {
+        if (!force || CLIENT().player == null || CLIENT().player.isSprinting()) {
             return;
         }
-        CLIENT.player.setSprinting(true);
+        CLIENT().player.setSprinting(true);
         setSprintKeyPressed(true);
     }
 
     public static void setSuppressSprint(boolean suppress) {
         suppressSprint = suppress;
-        if (!suppress || CLIENT.player == null || !CLIENT.player.isSprinting()) {
+        if (!suppress || CLIENT().player == null || !CLIENT().player.isSprinting()) {
             return;
         }
-        CLIENT.player.setSprinting(false);
+        CLIENT().player.setSprinting(false);
         setSprintKeyPressed(false);
     }
 
     private static void setSprintKeyPressed(boolean pressed) {
-        Options options = CLIENT.options;
+        Options options = CLIENT().options;
         if (options == null) {
             return;
         }

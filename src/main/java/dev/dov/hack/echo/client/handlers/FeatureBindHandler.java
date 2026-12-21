@@ -23,13 +23,13 @@ public class FeatureBindHandler extends ClientHandler {
         if (!pressed && event.getAction() != GLFW.GLFW_RELEASE) {
             return;
         }
-        if (pressed && CLIENT.gui.screen() != null) {
+        if (pressed && CLIENT().gui.screen() != null) {
             boolean dashboardOpen = EchoClient.screenManager != null && EchoClient.screenManager.isOpen();
             if (!dashboardOpen) {
                 return;
             }
         }
-        boolean screenOpen = CLIENT.gui.screen() != null;
+        boolean screenOpen = CLIENT().gui.screen() != null;
         for (Module Module : EchoClient.ModuleManager.getFeatures()) {
             if (!Module.isKeybindable()) {
                 continue;
@@ -51,7 +51,7 @@ public class FeatureBindHandler extends ClientHandler {
 
     @Subscribe
     public void onTick(ClientTickEvent event) {
-        if (CLIENT.gui.screen() != null || EchoClient.ModuleManager == null) {
+        if (CLIENT().gui.screen() != null || EchoClient.ModuleManager == null) {
             return;
         }
         Map<Integer, Boolean> currentMouseStates = new HashMap<>();

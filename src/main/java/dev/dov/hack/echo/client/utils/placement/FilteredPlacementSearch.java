@@ -1,7 +1,10 @@
 package dev.dov.hack.echo.client.utils.placement;
 
-import java.util.ArrayList;
+import dev.dov.hack.echo.client.MinecraftAccess;
+
 import java.util.Comparator;
+import java.util.ArrayList;
+
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +27,7 @@ public class FilteredPlacementSearch extends PlacementSearch {
     @Override
     public List<PlacementFilter> plan(LivingEntity target, Vec3 displacement) {
         PlacementBounds bounds = PlacementBounds.around(target, displacement, PlacementWorldQueries::isReplaceable);
-        Vec3 eye = CLIENT.player.getEyePosition();
+        Vec3 eye = MinecraftAccess.CLIENT().player.getEyePosition();
         Comparator<BlockPos> farthest = PlacementDistances.farthestFirst(eye);
         List<PlacementFilter> result = new ArrayList<>();
         for (int y = bounds.minY(); y <= bounds.maxY(); y++) {

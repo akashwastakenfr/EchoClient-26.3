@@ -28,11 +28,11 @@ public final class ServerFallDistanceTracker extends ClientHandler {
 
     @Subscribe(priority = EventPriority.LOWEST)
     private void onPacketSent(PacketSendEvent event) {
-        if (event.cancelled || CLIENT.player == null) {
+        if (event.cancelled || CLIENT().player == null) {
             return;
         }
-        if (CLIENT.player != trackedPlayer) {
-            trackedPlayer = CLIENT.player;
+        if (CLIENT().player != trackedPlayer) {
+            trackedPlayer = CLIENT().player;
             fallDistance = 0.0;
             hasSentPosition = false;
         }
@@ -50,7 +50,7 @@ public final class ServerFallDistanceTracker extends ClientHandler {
             lastSentY = y;
             hasSentPosition = true;
         }
-        if (deltaY < 0.0 && !CLIENT.player.isInWater()) {
+        if (deltaY < 0.0 && !CLIENT().player.isInWater()) {
             fallDistance -= deltaY;
         }
         if (movement.isOnGround() || deltaY > 0.0) {

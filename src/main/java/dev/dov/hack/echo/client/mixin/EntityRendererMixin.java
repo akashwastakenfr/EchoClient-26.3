@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState> {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"))
     private void onUpdateRenderStateTail(T entity, S state, float tickProgress, CallbackInfo callback) {
-        if (MinecraftAccess.CLIENT.player != null && MinecraftAccess.CLIENT.level != null
+        if (MinecraftAccess.CLIENT().player != null && MinecraftAccess.CLIENT().level != null
                 && !EchoClient.eventsDisabled && EchoClient.ModuleManager != null) {
             Freecam freecam = (Freecam) EchoClient.ModuleManager.findFeature(Freecam.class);
             if (freecam != null && freecam.isEnabled()) {
-                LocalPlayer player = MinecraftAccess.CLIENT.player;
+                LocalPlayer player = MinecraftAccess.CLIENT().player;
                 if (entity == player) {
                     state.nameTag = player.getDisplayName();
                     state.nameTagAttachment = player.getAttachments().getNullable(

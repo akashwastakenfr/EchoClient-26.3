@@ -5,7 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
 
 public interface MinecraftAccess {
-    Minecraft CLIENT = Minecraft.getInstance();
+    static Minecraft CLIENT() {
+        return Minecraft.getInstance();
+    }
 
     
     static void setTickSpeed(float multiplier) {

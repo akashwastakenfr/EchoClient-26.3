@@ -15,13 +15,13 @@ public final class BlockingTicksTracker extends ClientHandler {
 
     @Subscribe
     public void onTick(ClientTickEvent event) {
-        if (CLIENT.level == null || CLIENT.player == null) {
+        if (CLIENT().level == null || CLIENT().player == null) {
             blockingTicks.clear();
             return;
         }
         Set<UUID> presentPlayers = new HashSet<>();
-        for (Player player : CLIENT.level.players()) {
-            if (player == CLIENT.player) {
+        for (Player player : CLIENT().level.players()) {
+            if (player == CLIENT().player) {
                 continue;
             }
             UUID id = player.getUUID();

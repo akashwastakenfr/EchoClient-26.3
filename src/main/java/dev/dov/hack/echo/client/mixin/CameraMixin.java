@@ -21,7 +21,7 @@ public abstract class CameraMixin {
     private void onUpdateReturn(CallbackInfo callback) {
         if (!EchoClient.eventsDisabled && Minecraft.getInstance().level != null
                 && Minecraft.getInstance().getCameraEntity() != null
-                && MinecraftAccess.CLIENT.player != null && EchoClient.ModuleManager != null) {
+                && MinecraftAccess.CLIENT().player != null && EchoClient.ModuleManager != null) {
             Freecam freecam = (Freecam) EchoClient.ModuleManager.findFeature(Freecam.class);
             if (freecam != null && freecam.isEnabled()) {
                 Vec3 position = freecam.getCameraPosition();

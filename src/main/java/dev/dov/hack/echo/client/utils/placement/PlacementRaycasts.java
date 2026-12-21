@@ -19,11 +19,11 @@ public final class PlacementRaycasts implements MinecraftAccess {
     }
 
     public static boolean hitsEntity(Vec3 start, Vec3 end) {
-        return ProjectileUtil.getEntityHitResult(CLIENT.player, start, end, new AABB(start, end).inflate(1.0), Entity::isPickable, start.distanceToSqr(end)) != null;
+        return ProjectileUtil.getEntityHitResult(MinecraftAccess.CLIENT().player, start, end, new AABB(start, end).inflate(1.0), Entity::isPickable, start.distanceToSqr(end)) != null;
     }
 
     public static boolean facesEye(BlockHitResult hit, Vec3 eye) {
-        if (hit == null || eye == null || CLIENT.level == null) {
+        if (hit == null || eye == null || MinecraftAccess.CLIENT().level == null) {
             return false;
         }
         if (hit.getType() != HitResult.Type.BLOCK) {
@@ -48,14 +48,14 @@ public final class PlacementRaycasts implements MinecraftAccess {
     }
 
     public static AABB collisionBounds(BlockPos position) {
-        BlockState state = CLIENT.level.getBlockState(position);
-        VoxelShape shape = state.getCollisionShape(CLIENT.level, position);
+        BlockState state = MinecraftAccess.CLIENT().level.getBlockState(position);
+        VoxelShape shape = state.getCollisionShape(MinecraftAccess.CLIENT().level, position);
         return shape.isEmpty() ? new AABB(position) : shape.bounds().move(position);
     }
 
     public static boolean canSeeHit(Vec3 eye, BlockHitResult expected) {
         Vec3 inside = expected.getLocation().relative(expected.getDirection().getOpposite(), HIT_INSET);
-        BlockHitResult actual = CLIENT.level.clip(new ClipContext(eye, inside, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
+        BlockHitResult actual = MinecraftAccess.CLIENT().level.clip(new ClipContext(eye, inside, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, MinecraftAccess.CLIENT().player));
         return actual.getType() == HitResult.Type.BLOCK
                 && actual.getBlockPos().equals(expected.getBlockPos())
                 && actual.getDirection() == expected.getDirection();

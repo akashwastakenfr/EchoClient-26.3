@@ -12,7 +12,7 @@ public final class BlockImpactProjectileTrajectories implements MinecraftAccess 
     private BlockImpactProjectileTrajectories() {}
 
     public static List<Vec3> fromState(Vec3 position, Vec3 velocity) {
-        if (position == null || velocity == null || CLIENT.level == null) {
+        if (position == null || velocity == null || MinecraftAccess.CLIENT().level == null) {
             return Collections.emptyList();
         }
         BlockImpactProjectileSimulation simulation = new BlockImpactProjectileSimulation(position, velocity, null);
@@ -20,7 +20,7 @@ public final class BlockImpactProjectileTrajectories implements MinecraftAccess 
     }
 
     public static List<Vec3> fromEntity(Entity entity) {
-        if (entity == null || CLIENT.level == null) {
+        if (entity == null || MinecraftAccess.CLIENT().level == null) {
             return Collections.emptyList();
         }
         BlockImpactProjectileSimulation simulation = new BlockImpactProjectileSimulation(

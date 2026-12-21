@@ -105,8 +105,8 @@ public final class AudioUtils implements MinecraftAccess {
         if (buffer == null) {
             return;
         }
-        float masterVolume = CLIENT.options.getFinalSoundSourceVolume(SoundSource.MASTER);
-        float uiVolume = CLIENT.options.getFinalSoundSourceVolume(SoundSource.UI);
+        float masterVolume = MinecraftAccess.CLIENT().options.getFinalSoundSourceVolume(SoundSource.MASTER);
+        float uiVolume = MinecraftAccess.CLIENT().options.getFinalSoundSourceVolume(SoundSource.UI);
         float effectiveGain = gain * masterVolume * uiVolume;
         if (effectiveGain <= 0.0F) {
             return;

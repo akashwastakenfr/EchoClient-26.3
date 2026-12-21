@@ -8,9 +8,9 @@ public final class ChatHudMessages implements MinecraftAccess {
     }
 
     public static void addMessage(Component message) {
-        if (CLIENT.gui == null) {
+        if (MinecraftAccess.CLIENT().gui == null) {
             return;
         }
-        CLIENT.gui.hud.getChat().addClientSystemMessage(message);
+        MinecraftAccess.CLIENT().gui.hud.getChat().addClientSystemMessage(message);
     }
 }

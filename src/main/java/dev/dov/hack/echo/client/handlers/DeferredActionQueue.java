@@ -38,13 +38,13 @@ public final class DeferredActionQueue extends ClientHandler {
 
     
     public static boolean select(Module owner, int slot, int delayTicks, boolean restoreAll, Runnable callback) {
-        if (owner == null || CLIENT.player == null || slot < 0 || slot > 8) return false;
+        if (owner == null || CLIENT().player == null || slot < 0 || slot > 8) return false;
         if (switchingBlocked && slot != selectedSlot()) return false;
         DeferredFeatureAction top = actions.peek();
         if (top != null && top.owner == owner) {
             top.selectedSlot = slot;
             top.restoreAll = restoreAll;
-            top.expiresAtTick = delayTicks < 0 ? Long.MAX_VALUE : (long) (CLIENT.player.tickCount + delayTicks);
+            top.expiresAtTick = delayTicks < 0 ? Long.MAX_VALUE : (long) (CLIENT().player.tickCount + delayTicks);
             top.phase = delayTicks <= 0 ? ActionPhase.POST : ActionPhase.EARLY;
             top.callback = callback;
             setHotbarSlot(slot);
@@ -55,7 +55,7 @@ public final class DeferredActionQueue extends ClientHandler {
         if (current == slot) return false;
         DeferredFeatureAction oldest = actions.peekLast();
         int baseline = oldest == null ? current : oldest.baselineSlot;
-        long deadline = delayTicks < 0 ? Long.MAX_VALUE : (long) (CLIENT.player.tickCount + delayTicks);
+        long deadline = delayTicks < 0 ? Long.MAX_VALUE : (long) (CLIENT().player.tickCount + delayTicks);
         ActionPhase phase = delayTicks <= 0 ? ActionPhase.POST : ActionPhase.EARLY;
         actions.push(new DeferredFeatureAction(owner, baseline, slot, restoreAll, deadline, phase, callback));
         setHotbarSlot(slot);
@@ -80,7 +80,7 @@ public final class DeferredActionQueue extends ClientHandler {
 
     
     public static boolean ensureSelected(Module owner, int slot, int delayTicks, boolean restoreAll, Runnable callback) {
-        if (owner == null || CLIENT.player == null || slot < 0 || slot > 8) return false;
+        if (owner == null || CLIENT().player == null || slot < 0 || slot > 8) return false;
         if (selectedSlot() == slot && !contains(owner)) return true;
         return select(owner, slot, delayTicks, restoreAll, callback);
     }
@@ -115,9 +115,9 @@ public final class DeferredActionQueue extends ClientHandler {
     }
 
     public static int selectedSlot() {
-        if (CLIENT.player == null) return -1;
+        if (CLIENT().player == null) return -1;
         DeferredFeatureAction top = actions.peek();
-        return top == null ? CLIENT.player.getInventory().getSelectedSlot() : top.selectedSlot;
+        return top == null ? CLIENT().player.getInventory().getSelectedSlot() : top.selectedSlot;
     }
 
     public static void finish(Module owner) { finish(owner, true); }
@@ -168,7 +168,7 @@ public final class DeferredActionQueue extends ClientHandler {
         if (event.getPacket() instanceof ClientboundRespawnPacket) {
             clear();
         } else if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
-            CLIENT.execute(() -> { if (!hasFiniteDeadline()) clear(); });
+            CLIENT().execute(() -> { if (!hasFiniteDeadline()) clear(); });
         }
     }
 
@@ -178,10 +178,10 @@ public final class DeferredActionQueue extends ClientHandler {
     }
 
     private static void executePhase(ActionPhase phase) {
-        if (CLIENT.player == null) { clear(); return; }
+        if (CLIENT().player == null) { clear(); return; }
         while (!actions.isEmpty()) {
             DeferredFeatureAction action = actions.peek();
-            if (!action.isDue(CLIENT.player.tickCount, phase)) break;
+            if (!action.isDue(CLIENT().player.tickCount, phase)) break;
             actions.pop();
             if (action.restoreAll) {
                 restoreAndDrain(action);
@@ -195,13 +195,13 @@ public final class DeferredActionQueue extends ClientHandler {
     private static void restoreAndDrain(DeferredFeatureAction fallback) {
         DeferredFeatureAction baseline = actions.peekLast();
         if (baseline == null) baseline = fallback;
-        if (baseline != null && CLIENT.player != null) setHotbarSlot(baseline.baselineSlot);
+        if (baseline != null && CLIENT().player != null) setHotbarSlot(baseline.baselineSlot);
         while (!actions.isEmpty()) runCallback(actions.pop());
     }
 
     private static void finishAction(DeferredFeatureAction action, boolean restoreSlot, boolean forceRestore) {
         if (action == null) return;
-        if (restoreSlot && CLIENT.player != null && (forceRestore || action.restoreAll)) setHotbarSlot(action.baselineSlot);
+        if (restoreSlot && CLIENT().player != null && (forceRestore || action.restoreAll)) setHotbarSlot(action.baselineSlot);
         runCallback(action);
     }
 
@@ -216,6 +216,6 @@ public final class DeferredActionQueue extends ClientHandler {
 
     private static void setHotbarSlot(int slot) {
         if (slot < 0 || slot > 8) return;
-        if (CLIENT.player.getInventory().getSelectedSlot() != slot) CLIENT.player.getInventory().setSelectedSlot(slot);
+        if (CLIENT().player.getInventory().getSelectedSlot() != slot) CLIENT().player.getInventory().setSelectedSlot(slot);
     }
 }

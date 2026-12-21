@@ -60,10 +60,10 @@ public class EntityPredicates {
 
     
     public static boolean isOutsideBlockingArc(Player player) {
-        if (CLIENT.player == null || player == null) {
+        if (CLIENT().player == null || player == null) {
             return false;
         }
-        Vec3 localPosition = CLIENT.player.position();
+        Vec3 localPosition = CLIENT().player.position();
         Vec3 playerPosition = player.position();
         Vec3 direction = localPosition.subtract(playerPosition);
         direction = new Vec3(direction.x, 0.0, direction.z);
@@ -91,16 +91,16 @@ public class EntityPredicates {
 
     
     public static Player nearestPlayer() {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (CLIENT().player == null || CLIENT().level == null) {
             return null;
         }
         Player nearest = null;
         double nearestSquaredDistance = Double.MAX_VALUE;
-        for (Player player : CLIENT.level.players()) {
-            if (player == CLIENT.player || player.isDeadOrDying() || player.isSpectator()) {
+        for (Player player : CLIENT().level.players()) {
+            if (player == CLIENT().player || player.isDeadOrDying() || player.isSpectator()) {
                 continue;
             }
-            double squaredDistance = CLIENT.player.distanceToSqr(player);
+            double squaredDistance = CLIENT().player.distanceToSqr(player);
             if (squaredDistance < nearestSquaredDistance) {
                 nearestSquaredDistance = squaredDistance;
                 nearest = player;
@@ -111,15 +111,15 @@ public class EntityPredicates {
 
     
     public static LivingEntity nearestLivingEntity(int range) {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (CLIENT().player == null || CLIENT().level == null) {
             return null;
         }
         LivingEntity nearest = null;
         double nearestSquaredDistance = Double.MAX_VALUE;
-        AABB searchBox = CLIENT.player.getBoundingBox().inflate((double) range);
-        for (LivingEntity entity : CLIENT.level.getEntitiesOfClass(
+        AABB searchBox = CLIENT().player.getBoundingBox().inflate((double) range);
+        for (LivingEntity entity : CLIENT().level.getEntitiesOfClass(
                 LivingEntity.class, searchBox, EntityPredicates::isLivingCandidate)) {
-            double squaredDistance = CLIENT.player.distanceToSqr(entity);
+            double squaredDistance = CLIENT().player.distanceToSqr(entity);
             if (squaredDistance < nearestSquaredDistance) {
                 nearestSquaredDistance = squaredDistance;
                 nearest = entity;
@@ -129,44 +129,44 @@ public class EntityPredicates {
     }
 
     private static boolean isLivingCandidate(LivingEntity entity) {
-        return entity != CLIENT.player && !entity.isDeadOrDying();
+        return entity != CLIENT().player && !entity.isDeadOrDying();
     }
 
     
     public static double verticalDifference(Player player) {
-        if (CLIENT.player == null || player == null) {
+        if (CLIENT().player == null || player == null) {
             return 0.0;
         }
-        return CLIENT.player.getY() - player.getY();
+        return CLIENT().player.getY() - player.getY();
     }
 
     public static double horizontalDistance(Player player) {
-        if (CLIENT.player == null || player == null) {
+        if (CLIENT().player == null || player == null) {
             return 0.0;
         }
-        double x = CLIENT.player.getX() - player.getX();
-        double z = CLIENT.player.getZ() - player.getZ();
+        double x = CLIENT().player.getX() - player.getX();
+        double z = CLIENT().player.getZ() - player.getZ();
         return Math.sqrt(x * x + z * z);
     }
 
     public static double distanceTo(Player player) {
-        if (CLIENT.player == null || player == null) {
+        if (CLIENT().player == null || player == null) {
             return 0.0;
         }
-        double x = CLIENT.player.getX() - player.getX();
-        double y = CLIENT.player.getY() - player.getY();
-        double z = CLIENT.player.getZ() - player.getZ();
+        double x = CLIENT().player.getX() - player.getX();
+        double y = CLIENT().player.getY() - player.getY();
+        double z = CLIENT().player.getZ() - player.getZ();
         return Math.sqrt(x * x + y * y + z * z);
     }
 
     
     public static double heightAboveGround() {
-        if (CLIENT.player == null || CLIENT.level == null) {
+        if (CLIENT().player == null || CLIENT().level == null) {
             return 0.0;
         }
-        double playerY = CLIENT.player.getY();
+        double playerY = CLIENT().player.getY();
         for (int y = (int) Math.floor(playerY); y >= 0; y--) {
-            if (!CLIENT.level.getBlockState(CLIENT.player.blockPosition().atY(y)).isAir()) {
+            if (!CLIENT().level.getBlockState(CLIENT().player.blockPosition().atY(y)).isAir()) {
                 return playerY - y - 1.0;
             }
         }

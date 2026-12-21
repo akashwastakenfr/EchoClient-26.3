@@ -12,10 +12,10 @@ public final class SlotPackets {
     }
 
     public static void clickSlot(int syncId, int slot, int button, SlotAction action) {
-        if (MinecraftAccess.CLIENT.player == null) {
+        if (MinecraftAccess.CLIENT().player == null) {
             return;
         }
-        clickSlot(syncId, slot, button, action, MinecraftAccess.CLIENT.player);
+        clickSlot(syncId, slot, button, action, MinecraftAccess.CLIENT().player);
     }
 
     
@@ -23,17 +23,17 @@ public final class SlotPackets {
         if (player == null) {
             return;
         }
-        if (MinecraftAccess.CLIENT.gameMode == null) {
+        if (MinecraftAccess.CLIENT().gameMode == null) {
             return;
         }
-        MinecraftAccess.CLIENT.gameMode.handleContainerInput(syncId, slot, button, toMinecraftAction(action), player);
+        MinecraftAccess.CLIENT().gameMode.handleContainerInput(syncId, slot, button, toMinecraftAction(action), player);
     }
 
     public static void sendClickSlot(int syncId, int slot, int button, SlotAction action) {
-        if (MinecraftAccess.CLIENT.getConnection() == null) {
+        if (MinecraftAccess.CLIENT().getConnection() == null) {
             return;
         }
-        MinecraftAccess.CLIENT.getConnection().send(new ServerboundContainerClickPacket(
+        MinecraftAccess.CLIENT().getConnection().send(new ServerboundContainerClickPacket(
                 syncId, 0, (short) slot, (byte) button, toMinecraftAction(action), Int2ObjectMaps.emptyMap(), HashedStack.EMPTY));
     }
 

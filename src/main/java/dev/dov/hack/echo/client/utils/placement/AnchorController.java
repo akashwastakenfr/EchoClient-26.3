@@ -133,7 +133,7 @@ public class AnchorController implements MinecraftAccess {
 
     
     public boolean onItemUse(ItemUseEvent.Pre event) {
-        if (event.getPlayer() != CLIENT.player || event.getHand() != InteractionHand.MAIN_HAND) {
+        if (event.getPlayer() != MinecraftAccess.CLIENT().player || event.getHand() != InteractionHand.MAIN_HAND) {
             return false;
         }
         if (interacting || !isAllowedHeldItem()) {
@@ -155,7 +155,7 @@ public class AnchorController implements MinecraftAccess {
             resetDelays();
             pendingPlacement = placementPosition(hit).immutable();
             rejectedPlacement = null;
-            placementTick = CLIENT.player.tickCount;
+            placementTick = MinecraftAccess.CLIENT().player.tickCount;
             pendingSafetyAnchor = safeAnchor.getValue() ? placementPosition(hit) : null;
             safetyAnchor = null;
             safetyBlockPlaced = false;
@@ -176,7 +176,7 @@ public class AnchorController implements MinecraftAccess {
     }
 
     public void onItemUseComplete(ItemUseEvent.Post event) {
-        if (event.getPlayer() != CLIENT.player || event.getHand() != InteractionHand.MAIN_HAND || pendingSafetyAnchor == null) {
+        if (event.getPlayer() != MinecraftAccess.CLIENT().player || event.getHand() != InteractionHand.MAIN_HAND || pendingSafetyAnchor == null) {
             return;
         }
         safetyAnchor = pendingSafetyAnchor;
@@ -192,15 +192,15 @@ public class AnchorController implements MinecraftAccess {
             return;
         }
         boolean anchorPresent = packet.getBlockState().is(Blocks.RESPAWN_ANCHOR);
-        CLIENT.execute(() -> applyBlockUpdate(position, anchorPresent));
+        MinecraftAccess.CLIENT().execute(() -> applyBlockUpdate(position, anchorPresent));
     }
 
     public void onExplosion(Vec3 position) {
-        CLIENT.execute(() -> rememberExplosion(position));
+        MinecraftAccess.CLIENT().execute(() -> rememberExplosion(position));
     }
 
     private boolean shouldDelayCharging(BlockPos position) {
-        if (CLIENT.player.tickCount - placementTick > PLACEMENT_CONFIRMATION_TICKS) {
+        if (MinecraftAccess.CLIENT().player.tickCount - placementTick > PLACEMENT_CONFIRMATION_TICKS) {
             pendingPlacement = null;
             rejectedPlacement = null;
             return false;
@@ -214,13 +214,13 @@ public class AnchorController implements MinecraftAccess {
 
     private boolean isNearRecentExplosion(BlockPos position) {
         return lastExplosionPosition != null
-                && CLIENT.player.tickCount - lastExplosionTick <= EXPLOSION_EFFECT_WINDOW_TICKS
+                && MinecraftAccess.CLIENT().player.tickCount - lastExplosionTick <= EXPLOSION_EFFECT_WINDOW_TICKS
                 && lastExplosionPosition.distanceToSqr(Vec3.atCenterOf(position)) <= 36.0;
     }
 
     static boolean wouldIntersectMovingEntity(BlockPos position) {
         AABB placement = new AABB(position);
-        for (Entity entity : CLIENT.level.getEntities(CLIENT.player, placement.inflate(3.0))) {
+        for (Entity entity : MinecraftAccess.CLIENT().level.getEntities(MinecraftAccess.CLIENT().player, placement.inflate(3.0))) {
             if (!entity.isAlive() || entity.isSpectator()) {
                 continue;
             }
@@ -240,20 +240,20 @@ public class AnchorController implements MinecraftAccess {
     }
 
     public void onInputPre() {
-        if (MinecraftRenderState.getScreen() != null || CLIENT.player == null || CLIENT.level == null) {
+        if (MinecraftRenderState.getScreen() != null || MinecraftAccess.CLIENT().player == null || MinecraftAccess.CLIENT().level == null) {
             return;
         }
         if (recentExplodedAnchor != null && !PlacementWorldQueries.isBlock(recentExplodedAnchor, Blocks.RESPAWN_ANCHOR)) {
             recentExplodedAnchor = null;
         }
-        if (!KeybindingCache.isPressed(CLIENT.options.keyUse)) {
+        if (!KeybindingCache.isPressed(MinecraftAccess.CLIENT().options.keyUse)) {
             selectedAutomationSlot = -1;
             resetSafety();
         } else if (safetyAnchor != null && !hasUnchargedSafetyAnchor()) {
             resetSafety();
         }
         if (hasUnchargedSafetyAnchor() && !safetyBlockPlaced
-                && CLIENT.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && MinecraftAccess.CLIENT().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 && !PlacementWorldQueries.isBlock(hit.getBlockPos(), Blocks.RESPAWN_ANCHOR)) {
             if (safetyTicks++ >= sampleDelay(safeBlockDelay)) {
                 placeSafetyBlock(hit);
@@ -263,10 +263,10 @@ public class AnchorController implements MinecraftAccess {
         switchTicks++;
         glowstoneTicks++;
         explodeTicks++;
-        if (!(CLIENT.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+        if (!(MinecraftAccess.CLIENT().hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return;
         }
-        if (!KeybindingCache.isPressed(CLIENT.options.keyUse) || !isAllowedHeldItem()) {
+        if (!KeybindingCache.isPressed(MinecraftAccess.CLIENT().options.keyUse) || !isAllowedHeldItem()) {
             return;
         }
         if (!PlacementWorldQueries.isBlock(hit.getBlockPos(), Blocks.RESPAWN_ANCHOR)) {
@@ -275,7 +275,7 @@ public class AnchorController implements MinecraftAccess {
             }
             return;
         }
-        if (hit.getBlockPos().equals(recentExplodedAnchor) && CLIENT.player.tickCount - recentDetonationTick <= DETONATION_RETRY_TICKS) {
+        if (hit.getBlockPos().equals(recentExplodedAnchor) && MinecraftAccess.CLIENT().player.tickCount - recentDetonationTick <= DETONATION_RETRY_TICKS) {
             suppressUseKey();
             return;
         }
@@ -294,15 +294,15 @@ public class AnchorController implements MinecraftAccess {
         if (switchTicks < sampleDelay(switchDelay)) {
             return;
         }
-        if (!CLIENT.player.getMainHandItem().is(Items.GLOWSTONE)) {
+        if (!MinecraftAccess.CLIENT().player.getMainHandItem().is(Items.GLOWSTONE)) {
             if (!passesChance(switchChance.getValue())) {
                 return;
             }
             switchTicks = 0;
             InventoryItems.selectItemFromHotbar(Items.GLOWSTONE);
-            selectedAutomationSlot = CLIENT.player.getInventory().getSelectedSlot();
+            selectedAutomationSlot = MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot();
         }
-        if (!autoCharge.getValue() || !CLIENT.player.getMainHandItem().is(Items.GLOWSTONE)) {
+        if (!autoCharge.getValue() || !MinecraftAccess.CLIENT().player.getMainHandItem().is(Items.GLOWSTONE)) {
             return;
         }
         if (glowstoneTicks < sampleDelay(glowstoneDelay) || shouldDelayCharging(hit.getBlockPos())) {
@@ -319,7 +319,7 @@ public class AnchorController implements MinecraftAccess {
 
     private void explodeAnchor(BlockHitResult hit) {
         int slot = explodeSlot.getValue() - 1;
-        if (CLIENT.player.getInventory().getSelectedSlot() != slot) {
+        if (MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot() != slot) {
             if (switchTicks < sampleDelay(switchDelay) || !passesChance(switchChance.getValue())) {
                 return;
             }
@@ -327,7 +327,7 @@ public class AnchorController implements MinecraftAccess {
             InventoryItems.selectHotbarSlot(slot);
             selectedAutomationSlot = slot;
         }
-        if (CLIENT.player.getInventory().getSelectedSlot() != slot || !autoExplode.getValue()) {
+        if (MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot() != slot || !autoExplode.getValue()) {
             return;
         }
         if (explodeTicks < sampleDelay(explodeDelay) || !passesChance(explodeChance.getValue())) {
@@ -336,7 +336,7 @@ public class AnchorController implements MinecraftAccess {
         explodeTicks = 0;
         interact(hit);
         recentExplodedAnchor = hit.getBlockPos();
-        recentDetonationTick = CLIENT.player.tickCount;
+        recentDetonationTick = MinecraftAccess.CLIENT().player.tickCount;
     }
 
     public void onInputPost() {
@@ -344,14 +344,14 @@ public class AnchorController implements MinecraftAccess {
             return;
         }
         restoreUseKey = false;
-        if (MinecraftRenderState.getScreen() == null && KeybindingCache.isPressed(CLIENT.options.keyUse)) {
-            CLIENT.options.keyUse.setDown(true);
+        if (MinecraftRenderState.getScreen() == null && KeybindingCache.isPressed(MinecraftAccess.CLIENT().options.keyUse)) {
+            MinecraftAccess.CLIENT().options.keyUse.setDown(true);
         }
     }
 
     private void suppressUseKey() {
         restoreUseKey = true;
-        CLIENT.options.keyUse.setDown(false);
+        MinecraftAccess.CLIENT().options.keyUse.setDown(false);
     }
 
     private void interact(BlockHitResult hit) {
@@ -368,7 +368,7 @@ public class AnchorController implements MinecraftAccess {
         }
         InventoryItems.selectHotbarSlot(slot);
         selectedAutomationSlot = slot;
-        if (!CLIENT.player.getMainHandItem().is(Items.GLOWSTONE)) {
+        if (!MinecraftAccess.CLIENT().player.getMainHandItem().is(Items.GLOWSTONE)) {
             return;
         }
         interacting = true;
@@ -394,11 +394,11 @@ public class AnchorController implements MinecraftAccess {
     }
 
     static BlockPos placementPosition(BlockHitResult hit) {
-        return new BlockPlaceContext(CLIENT.player, InteractionHand.MAIN_HAND, CLIENT.player.getMainHandItem(), hit).getClickedPos();
+        return new BlockPlaceContext(MinecraftAccess.CLIENT().player, InteractionHand.MAIN_HAND, MinecraftAccess.CLIENT().player.getMainHandItem(), hit).getClickedPos();
     }
 
     private boolean needsMoreCharges(BlockPos position) {
-        int currentCharges = CLIENT.level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE);
+        int currentCharges = MinecraftAccess.CLIENT().level.getBlockState(position).getValue(RespawnAnchorBlock.CHARGE);
         if (currentCharges == 0) {
             chargeTarget = null;
             return true;
@@ -417,12 +417,12 @@ public class AnchorController implements MinecraftAccess {
 
     private boolean isHoldingSelectedGlowstone() {
         return selectedAutomationSlot != -1
-                && CLIENT.player.getInventory().getSelectedSlot() == selectedAutomationSlot
-                && CLIENT.player.getMainHandItem().is(Items.GLOWSTONE);
+                && MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot() == selectedAutomationSlot
+                && MinecraftAccess.CLIENT().player.getMainHandItem().is(Items.GLOWSTONE);
     }
 
     private boolean isAllowedHeldItem() {
-        if (selectedAutomationSlot != -1 && CLIENT.player.getInventory().getSelectedSlot() == selectedAutomationSlot) {
+        if (selectedAutomationSlot != -1 && MinecraftAccess.CLIENT().player.getInventory().getSelectedSlot() == selectedAutomationSlot) {
             return true;
         }
         return itemWhitelist.acceptsHeldItem() && hotbarWhitelist.permitsCurrentSlot();
@@ -441,11 +441,11 @@ public class AnchorController implements MinecraftAccess {
     }
 
     private void rememberExplosion(Vec3 position) {
-        if (CLIENT.player == null) {
+        if (MinecraftAccess.CLIENT().player == null) {
             return;
         }
         lastExplosionPosition = position;
-        lastExplosionTick = CLIENT.player.tickCount;
+        lastExplosionTick = MinecraftAccess.CLIENT().player.tickCount;
     }
 
     private void applyBlockUpdate(BlockPos position, boolean anchorPresent) {
