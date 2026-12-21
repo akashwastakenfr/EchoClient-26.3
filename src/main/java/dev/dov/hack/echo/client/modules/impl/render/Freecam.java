@@ -163,7 +163,7 @@ public class Freecam extends Module {
         if (!bypass) {
             if (backward.isDown()) {
                 initializeReferencedClass(Vec3.class);
-                Vec3 position = cameraPosition.add(forward.multiply(distance));
+                Vec3 position = cameraPosition.add(forward.scale(distance));
                 initializeReferencedClass(Vec3.class);
                 cameraPosition = position;
             }
@@ -172,7 +172,7 @@ public class Freecam extends Module {
         }
         if (backward.isDown()) {
             initializeReferencedClass(Vec3.class);
-            Vec3 position = cameraPosition.subtract(forward.multiply(distance));
+            Vec3 position = cameraPosition.subtract(forward.scale(distance));
             initializeReferencedClass(Vec3.class);
             cameraPosition = position;
         }
@@ -181,7 +181,7 @@ public class Freecam extends Module {
         if (!bypass) {
             if (lateralClient.options.keyLeft.isDown()) {
                 initializeReferencedClass(Vec3.class);
-                Vec3 position = cameraPosition.subtract(right.multiply(distance));
+                Vec3 position = cameraPosition.subtract(right.scale(distance));
                 initializeReferencedClass(Vec3.class);
                 cameraPosition = position;
             }
@@ -192,7 +192,7 @@ public class Freecam extends Module {
         if (!bypass) {
             if (upward.isDown()) {
                 initializeReferencedClass(Vec3.class);
-                Vec3 position = cameraPosition.add(right.multiply(distance));
+                Vec3 position = cameraPosition.add(right.scale(distance));
                 initializeReferencedClass(Vec3.class);
                 cameraPosition = position;
             }

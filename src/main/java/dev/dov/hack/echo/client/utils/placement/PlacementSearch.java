@@ -39,7 +39,7 @@ public abstract class PlacementSearch implements MinecraftAccess {
         List<BlockPos> candidates = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (double distance = 0.25; distance <= pathLength + 5.0; distance += 0.25) {
-            List<BlockPos> frontier = newlyCoveredCells(original, original.offset(direction.multiply(distance)), supportY);
+            List<BlockPos> frontier = newlyCoveredCells(original, original.offset(direction.scale(distance)), supportY);
             BlockPos obstruction = frontier.stream().filter(position -> !PlacementWorldQueries.isReplaceable(position))
                     .findFirst().orElse(null);
             if (obstruction != null) {
@@ -135,7 +135,7 @@ public abstract class PlacementSearch implements MinecraftAccess {
 
     protected static boolean hasAdjacentVisibleFace(BlockPos position, List<BlockPos> adjacent, Vec3 eye) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (!adjacent.contains(position.offset(side))) {
+            if (!adjacent.contains(position.relative(side))) {
                 continue;
             }
             Vec3 point = Vec3.atCenterOf(position).relative(side, 0.5);

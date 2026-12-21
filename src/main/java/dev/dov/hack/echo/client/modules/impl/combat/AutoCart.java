@@ -468,7 +468,7 @@ public class AutoCart extends Module {
 
     private static Vec3 launchVelocity(Rotation rotation, float pull) {
         Vec3 movement = client.player.getDeltaMovement();
-        Vec3 launch = Vec3.directionFromRotation(rotation.pitch(), rotation.yaw()).multiply(pull * 3.0f);
+        Vec3 launch = Vec3.directionFromRotation(rotation.pitch(), rotation.yaw()).scale(pull * 3.0f);
         return launch.add(movement.x, client.player.onGround() ? 0.0 : movement.y, movement.z);
     }
 

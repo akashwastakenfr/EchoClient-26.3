@@ -14,6 +14,6 @@ public final class KineticCollisionQueries {
     }
 
     public static Collection<EntityHitResult> collectHits(LivingEntity attacker, AttackRange range) {
-        return ProjectileUtil.collectPiercingCollisions(attacker, range, target -> PiercingWeapon.canHitEntity(attacker, target), ClipContext.Block.COLLIDER).map(blockHit -> List.of(), entityHits -> entityHits);
+        return ProjectileUtil.getHitEntitiesAlong(attacker, range, target -> PiercingWeapon.canHitEntity(attacker, target), ClipContext.Block.COLLIDER).map(blockHit -> List.of(), entityHits -> entityHits);
     }
 }

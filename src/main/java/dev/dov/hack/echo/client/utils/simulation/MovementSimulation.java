@@ -170,7 +170,7 @@ public final class MovementSimulation implements MinecraftAccess {
         InterpolationHandler interpolator = target.getInterpolation();
         Vec3 interpolationDisplacement = Vec3.ZERO;
         if (interpolator != null && interpolator.hasActiveInterpolation()) {
-            interpolationDisplacement = interpolator.position().subtract(target.position());
+            interpolationDisplacement = interpolator.target().position().subtract(target.position());
         }
         return CollisionPrediction.create(event.getBoundingBox(), measuredVelocity, target.getDeltaMovement(), interpolationDisplacement, target.onGround());
     }

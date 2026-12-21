@@ -659,10 +659,10 @@ public class AutoAnchor extends Module {
         Vec3 displacement = anchorCenter.subtract(playerCenter);
         double length = displacement.length();
         if (length < 1.0E-4) return;
-        Vec3 direction = displacement.multiply(1.0 / length);
+        Vec3 direction = displacement.scale(1.0 / length);
         int steps = Math.min(Mth.ceil(length), 3);
         for (int step = 1; step <= steps; step++) {
-            BlockPos position = BlockPos.ofFloored(playerCenter.add(direction.multiply(step * 0.95)));
+            BlockPos position = BlockPos.ofFloored(playerCenter.add(direction.scale(step * 0.95)));
             if (position.equals(playerBlock) || position.equals(anchorPosition)
                     || Math.abs(position.getY() - playerBlock.getY()) > 1) continue;
             if (towardAnchor(position, playerCenter, towardAnchor)) candidates.add(position);
@@ -821,7 +821,7 @@ public class AutoAnchor extends Module {
         float pitch = effectivePitch();
         if (!canPlaceLegit.getValue()) {
             Vec3 eye = client.player.getEyePosition(1.0f);
-            Vec3 end = eye.add(net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw).multiply(client.player.blockInteractionRange() + 1.0));
+            Vec3 end = eye.add(net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw).scale(client.player.blockInteractionRange() + 1.0));
             return Shapes.block().clip(eye, end, position);
         }
         BlockHitResult hit = BlockRaycasts.raycast(yaw, pitch);

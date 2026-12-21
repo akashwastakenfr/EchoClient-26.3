@@ -1,7 +1,4 @@
-package dev.dov.hack.echo.client.gfx.effect;
-
-import com.mojang.renderpearl.api.textures.TextureFormat;
-import dev.dov.hack.echo.client.gfx.effect.BackdropPass.BackdropTextures;
+package dev.dov.hack.echo.client.gfx.effect;import dev.dov.hack.echo.client.gfx.effect.BackdropPass.BackdropTextures;
 
 import dev.dov.hack.echo.client.render.BackdropMode;
 import dev.dov.hack.echo.client.gfx.command.CommandEncoder;
@@ -13,7 +10,7 @@ import dev.dov.hack.echo.client.gfx.sampler.Sampler;
 import dev.dov.hack.echo.client.gfx.sampler.SamplerInfo;
 import dev.dov.hack.echo.client.gfx.texture.Texture;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureAccess;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureLayout;
 import dev.dov.hack.echo.client.gfx.texture.TextureView;
@@ -57,7 +54,7 @@ public final class RenderPassBackdropEffect implements BackdropPass {
         for (int level = 0; level <= maximumPasses; level++) {
             textures[level] = device.createTexture(TextureInfo.builder()
                     .width(Math.max(1, width >> level)).height(Math.max(1, height >> level))
-                    .format(TextureFormat.BGRA8Unorm).usage(9).mipCount(1).build());
+                    .format(GpuFormat.BGRA8Unorm).usage(9).mipCount(1).build());
             views[level] = textures[level].views[0];
         }
     }

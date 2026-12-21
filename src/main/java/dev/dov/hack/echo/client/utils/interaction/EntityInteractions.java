@@ -149,8 +149,8 @@ public final class EntityInteractions implements MinecraftAccess {
         Vec3 start = CLIENT.player.getEyePosition(tickProgress);
         Vec3 direction = CLIENT.net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw);
         double reach = CLIENT.player.entityInteractionRange();
-        Vec3 end = start.add(direction.multiply(reach));
-        AABB searchBounds = CLIENT.player.getBoundingBox().stretch(direction.multiply(reach)).expand(1.0);
+        Vec3 end = start.add(direction.scale(reach));
+        AABB searchBounds = CLIENT.player.getBoundingBox().stretch(direction.scale(reach)).expand(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(CLIENT.player, start, end, searchBounds, EntityInteractions::isManualSelectionCandidate, reach * reach);
         if (hit == null) {
             return null;

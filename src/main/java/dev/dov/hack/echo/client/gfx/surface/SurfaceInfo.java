@@ -1,29 +1,26 @@
-package dev.dov.hack.echo.client.gfx.surface;
-
-import com.mojang.renderpearl.api.textures.TextureFormat;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
+package dev.dov.hack.echo.client.gfx.surface;import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
 import dev.dov.hack.echo.client.gfx.window.GlfwWindowSystem;
 import dev.dov.hack.echo.client.gfx.window.WindowSystem;
 
 public final class SurfaceInfo {
     public final long windowHandle;
     public final WindowSystem windowSystem;
-    public final TextureFormat format;
+    public final GpuFormat format;
     public final PresentMode presentMode;
 
     private static WindowSystem defaultWindowSystem() {
         return new GlfwWindowSystem();
     }
 
-    private static TextureFormat defaultFormat() {
-        return TextureFormat.BGRA8Unorm;
+    private static GpuFormat defaultFormat() {
+        return GpuFormat.BGRA8Unorm;
     }
 
     private static PresentMode defaultPresentMode() {
         return PresentMode.FIFO;
     }
 
-    SurfaceInfo(long windowHandle, WindowSystem windowSystem, TextureFormat format, PresentMode presentMode) {
+    SurfaceInfo(long windowHandle, WindowSystem windowSystem, GpuFormat format, PresentMode presentMode) {
         this.windowHandle = windowHandle;
         this.windowSystem = windowSystem;
         this.format = format;
@@ -39,7 +36,7 @@ public final class SurfaceInfo {
         private boolean windowSystemSet;
         private WindowSystem windowSystem;
         private boolean formatSet;
-        private TextureFormat format;
+        private GpuFormat format;
         private boolean presentModeSet;
         private PresentMode presentMode;
 
@@ -56,7 +53,7 @@ public final class SurfaceInfo {
             return this;
         }
 
-        public Builder format(TextureFormat format) {
+        public Builder format(GpuFormat format) {
             this.format = format;
             formatSet = true;
             return this;
@@ -73,7 +70,7 @@ public final class SurfaceInfo {
             if (!windowSystemSet) {
                 selectedWindowSystem = defaultWindowSystem();
             }
-            TextureFormat selectedFormat = format;
+            GpuFormat selectedFormat = format;
             if (!formatSet) {
                 selectedFormat = defaultFormat();
             }

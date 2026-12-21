@@ -38,8 +38,8 @@ public final class FireworkTrajectoryMath {
         double radians = angleDegrees * (float) (Math.PI / 180.0);
         double cosine = Math.cos(radians);
         double sine = Math.sin(radians);
-        return direction.multiply(cosine)
-                .add(unitAxis.cross(direction).multiply(sine))
-                .add(unitAxis.multiply(unitAxis.dot(direction) * (1.0 - cosine)));
+        return direction.scale(cosine)
+                .add(unitAxis.cross(direction).scale(sine))
+                .add(unitAxis.scale(unitAxis.dot(direction) * (1.0 - cosine)));
     }
 }

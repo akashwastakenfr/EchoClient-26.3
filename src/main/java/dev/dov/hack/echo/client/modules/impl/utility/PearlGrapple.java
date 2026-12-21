@@ -335,7 +335,7 @@ public class PearlGrapple extends Module {
             rotations().cancel(this);
             return;
         }
-        Vec3 point = client.player.getEyePosition().add(Vec3.directionFromRotation(bestLaunch.pitch(), bestLaunch.yaw()).multiply(AIM_POINT_DISTANCE));
+        Vec3 point = client.player.getEyePosition().add(Vec3.directionFromRotation(bestLaunch.pitch(), bestLaunch.yaw()).scale(AIM_POINT_DISTANCE));
         float yawDelta = Math.abs(Mth.wrapDegrees(bestLaunch.yaw() - client.player.getYRot()));
         float pitchDelta = Math.abs(bestLaunch.pitch() - client.player.getXRot());
         float speed = Mth.clamp(Math.max(yawDelta, pitchDelta) / 0.1f, MIN_ROTATION_SPEED, MAX_ROTATION_SPEED);

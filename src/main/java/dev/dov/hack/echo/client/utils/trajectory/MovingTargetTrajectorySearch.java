@@ -89,7 +89,7 @@ public final class MovingTargetTrajectorySearch implements MinecraftAccess {
         LinearFit fitY = fitAxis(samples, firstTick, v -> v.y());
         LinearFit fitZ = fitAxis(samples, firstTick, v -> v.z());
         Vec3 velocity = new Vec3(fitX.slope(), fitY.slope(), fitZ.slope());
-        Vec3 position = new Vec3(fitX.intercept(), fitY.intercept(), fitZ.intercept()).add(velocity.multiply(elapsed));
+        Vec3 position = new Vec3(fitX.intercept(), fitY.intercept(), fitZ.intercept()).add(velocity.scale(elapsed));
         double yawRate = 0.0;
         if (samples.size() >= 4) {
             int half = samples.size() / 2;
@@ -224,7 +224,7 @@ public final class MovingTargetTrajectorySearch implements MinecraftAccess {
             distanceSum += drag;
             gravitySum += distanceSum;
             Vec3 velocity = path.targetBoxes()[tick].getCenter().subtract(path.launchPosition())
-                    .add(0.0, 0.03 * gravitySum, 0.0).multiply(1.0 / distanceSum).subtract(path.inheritedVelocity());
+                    .add(0.0, 0.03 * gravitySum, 0.0).scale(1.0 / distanceSum).subtract(path.inheritedVelocity());
             double error = velocity.length() - 1.5;
             if (previousVelocity != null && Math.signum(error) != Math.signum(previousError)) {
                 addAngle(angles, previousVelocity.lerp(velocity, previousError / (previousError - error)));
@@ -302,9 +302,9 @@ public final class MovingTargetTrajectorySearch implements MinecraftAccess {
 
     private static int trace(TargetPath path, Vec3 direction, Vec3 spread, int horizon, int worldCollisionTicks, boolean checkObstructions) {
         Vec3 position = path.launchPosition();
-        Vec3 velocity = direction.add(spread).multiply(1.5).add(path.inheritedVelocity());
+        Vec3 velocity = direction.add(spread).scale(1.5).add(path.inheritedVelocity());
         for (int tick = 1; tick <= horizon; tick++) {
-            velocity = velocity.subtract(0.0, 0.03, 0.0).multiply(0.99);
+            velocity = velocity.subtract(0.0, 0.03, 0.0).scale(0.99);
             Vec3 next = position.add(velocity);
             if (path.targetBoxes()[tick].inflate(TrajectoryTolerance.collisionExpansion(tick)).clip(position, next).isPresent()) {
                 return tick;

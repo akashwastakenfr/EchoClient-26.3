@@ -217,11 +217,11 @@ public class Trajectories extends Module {
                 normal = new Vec3(side.getStepX(), side.getStepY(), side.getStepZ());
                 Vec3 towardPrevious = penultimate.subtract(impact);
                 if (towardPrevious.lengthSqr() > 1.0E-6 && normal.dot(towardPrevious) < 0.0) {
-                    normal = normal.multiply(-1.0);
+                    normal = normal.scale(-1.0);
                 }
             }
         }
-        Vec3 center = impact.add(normal.normalize().multiply(IMPACT_SURFACE_OFFSET));
+        Vec3 center = impact.add(normal.normalize().scale(IMPACT_SURFACE_OFFSET));
         WorldProjection.drawCircle(geometry, center, normal, IMPACT_CIRCLE_RADIUS, IMPACT_CIRCLE_SEGMENTS, argb);
     }
 

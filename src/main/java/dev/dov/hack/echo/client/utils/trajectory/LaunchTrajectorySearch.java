@@ -103,7 +103,7 @@ public final class LaunchTrajectorySearch implements MinecraftAccess {
                 if (division > 0 && (Math.signum(residual) != Math.signum(previousResidual) || Math.abs(residual) < 0.02)) {
                     double crossing = TrajectoryNumerics.bisectReach(start, end, (division - 1) / 10.0, fraction, origin, velocity, launchAge);
                     Vec3 point = new Vec3(start[0] + (end[0] - start[0]) * crossing, start[1] + (end[1] - start[1]) * crossing, start[2] + (end[2] - start[2]) * crossing);
-                    Vec3 relative = point.subtract(origin).subtract(velocity.multiply(launchAge));
+                    Vec3 relative = point.subtract(origin).subtract(velocity.scale(launchAge));
                     if (!(relative.lengthSqr() > 1.0E-8)) {
                         break;
                     }
@@ -187,7 +187,7 @@ public final class LaunchTrajectorySearch implements MinecraftAccess {
     }
 
     private static boolean isPathClear(Vec3 origin, Vec3 inheritedVelocity, LaunchCandidate candidate, int launchDelay) {
-        Vec3 velocity = LaunchTrajectoryMath.direction(candidate.yaw(), candidate.pitch()).multiply(1.5).add(inheritedVelocity);
+        Vec3 velocity = LaunchTrajectoryMath.direction(candidate.yaw(), candidate.pitch()).scale(1.5).add(inheritedVelocity);
         Vec3 end = origin.add(velocity.multiply(Math.max(1, candidate.meanHitTick() - launchDelay)));
         return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CLIENT.player)).getType() == HitResult.Type.MISS;
     }

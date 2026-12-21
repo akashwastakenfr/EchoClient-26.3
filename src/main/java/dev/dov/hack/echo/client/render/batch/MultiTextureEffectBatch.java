@@ -1,7 +1,4 @@
-package dev.dov.hack.echo.client.render.batch;
-
-import com.mojang.renderpearl.api.textures.TextureFormat;
-import dev.dov.hack.echo.client.EchoClient;
+package dev.dov.hack.echo.client.render.batch;import dev.dov.hack.echo.client.EchoClient;
 import dev.dov.hack.echo.client.render.NativeMemoryWrites;
 
 import dev.dov.hack.echo.client.render.batch.RenderBatch;
@@ -21,7 +18,7 @@ import dev.dov.hack.echo.client.gfx.sampler.SamplerInfo.Filter;
 import dev.dov.hack.echo.client.gfx.sampler.Sampler;
 import dev.dov.hack.echo.client.gfx.sampler.SamplerInfo;
 import dev.dov.hack.echo.client.gfx.texture.Texture;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo;
 import dev.dov.hack.echo.client.gfx.texture.TextureView;
 import dev.dov.hack.echo.client.gfx.vertex.VertexFormat;
@@ -94,7 +91,7 @@ public class MultiTextureEffectBatch implements EffectBatch {
         pipeline = device.createGraphicsPipeline(info);
         sampler = device.createSampler(SamplerInfo.builder().filter(screenCoordinates ? Filter.LINEAR : Filter.NEAREST).build());
         whiteTexture = device.createTexture(TextureInfo.builder().width(1).height(1)
-                .format(TextureFormat.BGRA8Unorm).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
+                .format(GpuFormat.BGRA8Unorm).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
         Buffer upload = device.createBuffer(BufferInfo.builder().usage(TRANSFER_SOURCE_USAGE)
                 .size(WHITE_PIXEL_BYTES).mapped(true).build());
         NativeMemoryWrites.putInt(upload.mappedAddress(), -1);

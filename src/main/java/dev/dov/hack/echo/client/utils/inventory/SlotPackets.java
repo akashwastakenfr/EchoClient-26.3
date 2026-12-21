@@ -49,7 +49,7 @@ public final class SlotPackets {
     }
 
     public static String actionName(ServerboundContainerClickPacket packet) {
-        return packet.clickType().name();
+        return packet.containerInput().name();
     }
 
     private static ContainerInput toMinecraftAction(SlotAction action) {

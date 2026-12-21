@@ -18,7 +18,7 @@ public final class FluidAwareProjectileTrajectories {
             return Collections.emptyList();
         }
         Vec3 position = PlayerEyePositions.loweredEyePosition(player);
-        Vec3 velocity = PlayerProjectileLaunch.direction(player, 0.0F).multiply(LAUNCH_SPEED)
+        Vec3 velocity = PlayerProjectileLaunch.direction(player, 0.0F).scale(LAUNCH_SPEED)
                 .add(PlayerProjectileLaunch.inheritedMotion(player));
         FluidAwareProjectileSimulation simulation = new FluidAwareProjectileSimulation(position, velocity, player);
         return TrajectorySteps.collect(80, simulation::getPosition, simulation::isStopped, simulation::step);

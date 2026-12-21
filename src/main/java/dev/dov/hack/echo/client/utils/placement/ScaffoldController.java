@@ -270,7 +270,7 @@ public class ScaffoldController {
         BlockHitResult best = null;
         float bestDifference = Float.MAX_VALUE;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbor = target.offset(side);
+            BlockPos neighbor = target.relative(side);
             Direction face = side.getOpposite();
             if (!PlacementTargets.supportsFace(neighbor, face, true)) { continue; }
             Direction.Axis axis = side.getAxis();
@@ -331,7 +331,7 @@ public class ScaffoldController {
             Vec3 edge = Vec3.atCenterOf(position).relative(Direction.fromYRot(movementYaw), 0.5);
             retainedPitch = Rotation.lookingAt(eye, edge).pitch();
         }
-        return eye.add(Vec3.directionFromRotation(retainedPitch, desiredYaw).multiply(2.0));
+        return eye.add(Vec3.directionFromRotation(retainedPitch, desiredYaw).scale(2.0));
     }
 
     private boolean needsSneak(PlayerInputEvent event) {

@@ -42,7 +42,7 @@ public class Protect extends Module {
         }
         client.playerSkinRenderCache().getFuture(ResolvableProfile.createUnresolved(profileName))
                 .getNow(Optional.empty())
-                .ifPresent(entry -> event.textures = entry.getTextures());
+                .ifPresent(entry -> event.textures = entry.textures());
     }
 
 }

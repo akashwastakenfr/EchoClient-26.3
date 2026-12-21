@@ -179,7 +179,7 @@ public class TotemHand extends Module {
             for (BlockPos pos : BlockPos.betweenClosed(center.offset(-ANCHOR_RANGE, -ANCHOR_RANGE, -ANCHOR_RANGE), center.offset(ANCHOR_RANGE, ANCHOR_RANGE, ANCHOR_RANGE))) {
                 if (!client.level.getBlockState(pos).is(Blocks.RESPAWN_ANCHOR)) continue;
                 if (client.level.getBlockState(pos).getValue(RespawnAnchorBlock.CHARGE) == 0) continue;
-                if (client.level.environmentAttributes().getAttributeValue(
+                if (((net.minecraft.world.attribute.EnvironmentAttributeReader) client.level.environmentAttributes()).getValue(
                         EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, pos)) continue;
                 if (ExplosionDamage.anchorDamage(client.player, pos, null) >= threshold) return true;
             }

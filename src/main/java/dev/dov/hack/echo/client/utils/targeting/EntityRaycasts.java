@@ -64,7 +64,7 @@ public final class EntityRaycasts implements MinecraftAccess {
             return null;
         }
         Vec3 start = player.getEyePosition();
-        Vec3 end = start.add(player.getViewVector(1.0F).multiply(range));
+        Vec3 end = start.add(player.getViewVector(1.0F).scale(range));
         BlockHitResult blockHit = CLIENT.level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         Vec3 limitedEnd = blockHit.getType() == HitResult.Type.MISS ? end : blockHit.getLocation();
         return ProjectileUtil.getEntityHitResult(player, start, limitedEnd, player.getBoundingBox().expandTowards(limitedEnd.subtract(start)).inflate(1.0), EntityRaycasts::canRaycastLivingEntity, range * range);
@@ -87,7 +87,7 @@ public final class EntityRaycasts implements MinecraftAccess {
         if (player == null || range == null || !player.isAlive()) {
             return null;
         }
-        HitResult hit = range.getHitResult(player, 1.0F, net.minecraft.world.entity.EntitySelector.CAN_BE_PICKED);
+        HitResult hit = range.getClosesetHit(player, 1.0F, net.minecraft.world.entity.EntitySelector.CAN_BE_PICKED);
         if (!(hit instanceof EntityHitResult entityHit) || !range.isInRange(player, entityHit.getLocation())) {
             return null;
         }

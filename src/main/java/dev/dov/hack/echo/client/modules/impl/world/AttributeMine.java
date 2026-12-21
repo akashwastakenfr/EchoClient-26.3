@@ -76,7 +76,7 @@ public class AttributeMine extends Module {
         Inventory inventory = client.player.getInventory();
         int bestSlot = -1;
         int bestLevel = 0;
-        var efficiency = client.level.registryAccess().getOptionalEntry(Enchantments.EFFICIENCY);
+        var efficiency = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.EFFICIENCY);
         if (efficiency.isEmpty()) return -1;
         for (int slot = 0; slot < 9; ++slot) {
             ItemStack stack = inventory.getItem(slot);

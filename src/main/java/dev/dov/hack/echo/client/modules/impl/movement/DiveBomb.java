@@ -233,7 +233,7 @@ public class DiveBomb extends Module {
         } else {
             yaw = silentAim.getValue() ? manager.effectiveRotation().yaw() : client.player.getYRot();
         }
-        Vec3 aimPoint = client.player.getEyePosition().add(Vec3.directionFromRotation(-89.9F, yaw).multiply(10.0));
+        Vec3 aimPoint = client.player.getEyePosition().add(Vec3.directionFromRotation(-89.9F, yaw).scale(10.0));
         manager.aim(this, RotationPriority.HIGH, aimPoint, RotationSettings.uniform(
                 silentAim.getValue() ? RotationVisibility.SILENT : RotationVisibility.VISIBLE, AimTransition.EASED, 450.0F));
         rotationRequested = true;

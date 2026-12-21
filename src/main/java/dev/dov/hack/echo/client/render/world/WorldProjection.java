@@ -102,10 +102,10 @@ public class WorldProjection implements MinecraftAccess {
         for (int segment = 0; segment < segments; segment++) {
             double angle = FULL_CIRCLE * segment / segments;
             double nextAngle = FULL_CIRCLE * (segment + 1) / segments;
-            Vec3 from = center.add(tangent.multiply(Math.cos(angle) * radius))
-                    .add(bitangent.multiply(Math.sin(angle) * radius));
-            Vec3 to = center.add(tangent.multiply(Math.cos(nextAngle) * radius))
-                    .add(bitangent.multiply(Math.sin(nextAngle) * radius));
+            Vec3 from = center.add(tangent.scale(Math.cos(angle) * radius))
+                    .add(bitangent.scale(Math.sin(angle) * radius));
+            Vec3 to = center.add(tangent.scale(Math.cos(nextAngle) * radius))
+                    .add(bitangent.scale(Math.sin(nextAngle) * radius));
             geometry.drawLine(from.x, from.y, from.z, to.x, to.y, to.z, color);
             if (sentinel == null) {
                 break;

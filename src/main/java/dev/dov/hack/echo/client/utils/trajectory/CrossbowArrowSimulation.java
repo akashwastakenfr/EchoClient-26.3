@@ -25,7 +25,7 @@ public class CrossbowArrowSimulation extends ProjectileSimulation {
         double y = Mth.lerp((double) tickDelta, player.yo, player.getY()) + (double) player.getEyeHeight();
         double z = Mth.lerp((double) tickDelta, player.zo, player.getZ());
         position = new Vec3(x, y, z);
-        velocity = rotated.multiply(LAUNCH_SPEED);
+        velocity = rotated.scale(LAUNCH_SPEED);
         Vec3 playerVelocity = player.getDeltaMovement();
         velocity = velocity.add(playerVelocity.x, player.onGround() ? 0.0 : playerVelocity.y, playerVelocity.z);
         leftOwner = false;
@@ -67,8 +67,8 @@ public class CrossbowArrowSimulation extends ProjectileSimulation {
         double radians = angleDegrees * (float) (Math.PI / 180.0);
         double cosine = Math.cos(radians);
         double sine = Math.sin(radians);
-        return vector.multiply(cosine)
-                .add(normalizedAxis.cross(vector).multiply(sine))
-                .add(normalizedAxis.multiply(normalizedAxis.dot(vector) * (1.0 - cosine)));
+        return vector.scale(cosine)
+                .add(normalizedAxis.cross(vector).scale(sine))
+                .add(normalizedAxis.scale(normalizedAxis.dot(vector) * (1.0 - cosine)));
     }
 }

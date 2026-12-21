@@ -44,7 +44,7 @@ public final class PlacementTargets implements MinecraftAccess {
             }
         }
         for (Direction neighborDirection : Direction.values()) {
-            BlockPos neighbor = position.offset(neighborDirection);
+            BlockPos neighbor = position.relative(neighborDirection);
             Direction face = neighborDirection.getOpposite();
             if (!supportsFace(neighbor, face, allowPartialSupport)) {
                 continue;
@@ -90,7 +90,7 @@ public final class PlacementTargets implements MinecraftAccess {
             return false;
         }
         for (Direction direction : Direction.values()) {
-            if (supportsFace(position.offset(direction), direction.getOpposite(), allowPartialSupport)) {
+            if (supportsFace(position.relative(direction), direction.getOpposite(), allowPartialSupport)) {
                 return true;
             }
         }

@@ -2,14 +2,14 @@ package dev.dov.hack.echo.client.render.bridge;
 
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.textures.TextureFormat;
+import com.mojang.renderpearl.api.textures.GpuFormat;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.Lighting;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -17,17 +17,17 @@ public final class MinecraftItemAtlasSurface {
     public static final int SIZE = 2048;
 
     private final PoseStack matrices;
-    private final CachedOrthoProjectionMatrixBuffer projection;
+    private final ProjectionMatrixBuffer projection;
     private GpuTexture color;
     private GpuTextureView colorView;
     private GpuTexture depth;
     private GpuTextureView depthView;
 
     public MinecraftItemAtlasSurface() {
-        this(new PoseStack(), new CachedOrthoProjectionMatrixBuffer("echo items", -1000.0F, 1000.0F, true));
+        this(new PoseStack(), new ProjectionMatrixBuffer("echo items", -1000.0F, 1000.0F, true));
     }
 
-    MinecraftItemAtlasSurface(PoseStack matrices, CachedOrthoProjectionMatrixBuffer projection) {
+    MinecraftItemAtlasSurface(PoseStack matrices, ProjectionMatrixBuffer projection) {
         this.matrices = matrices;
         this.projection = projection;
     }
@@ -38,9 +38,9 @@ public final class MinecraftItemAtlasSurface {
     }
 
     void allocate(GpuDevice device) {
-        color = device.createTexture("echo items atlas", 12, TextureFormat.RGBA8, SIZE, SIZE, 1, 1);
+        color = device.createTexture("echo items atlas", 12, GpuFormat.RGBA8, SIZE, SIZE, 1, 1);
         colorView = device.createTextureView(color);
-        depth = device.createTexture("echo items atlas depth", 8, TextureFormat.DEPTH32, SIZE, SIZE, 1, 1);
+        depth = device.createTexture("echo items atlas depth", 8, GpuFormat.DEPTH32, SIZE, SIZE, 1, 1);
         depthView = device.createTextureView(depth);
         device.createCommandEncoder().clearColorAndDepthTextures(color, 0, depth, 1.0);
     }

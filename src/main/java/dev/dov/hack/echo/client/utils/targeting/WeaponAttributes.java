@@ -65,7 +65,7 @@ public final class WeaponAttributes implements MinecraftAccess {
             }
             accumulateModifier(modifier, additive, baseMultiplier, totalMultiplier);
         }
-        stack.applyAttributeModifiers(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
             if (attribute.equals(Attributes.ATTACK_SPEED)) {
                 accumulateModifier(modifier, additive, baseMultiplier, totalMultiplier);
             }

@@ -241,7 +241,7 @@ public class MLG extends Module {
 
     private Direction findHorizontalSupport(BlockPos position) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbor = position.offset(direction);
+            BlockPos neighbor = position.relative(direction);
             if (client.level.getBlockState(neighbor).isFaceSturdy(client.level, neighbor, direction.getOpposite())) {
                 return direction;
             }

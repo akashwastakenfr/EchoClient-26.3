@@ -446,7 +446,7 @@ public class FriendsPanel {
 
     private PlayerInfo findPlayerEntry(String name) {
         if (Minecraft.getInstance().getConnection() == null) return null;
-        return Minecraft.getInstance().getConnection().getPlayerListEntry(name);
+        return Minecraft.getInstance().getConnection().getPlayerInfo(name);
     }
 
     private TextureView addFriendHead() {

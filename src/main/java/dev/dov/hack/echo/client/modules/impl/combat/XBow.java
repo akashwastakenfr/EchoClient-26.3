@@ -268,7 +268,7 @@ public class XBow extends Module {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             double alignment = direction.getStepX() * offset.x + direction.getStepZ() * offset.z;
             if (alignment <= bestAlignment) continue;
-            BlockPos candidate = target.offset(direction);
+            BlockPos candidate = target.relative(direction);
             if (!BaseFireBlock.canBePlacedAt(client.level, candidate, client.player.getDirection())) continue;
             if (client.player.getBoundingBox().intersects(new AABB(candidate))) continue;
             PlacementTarget placement = BlockPlacement.find(candidate, true);
@@ -277,7 +277,7 @@ public class XBow extends Module {
             bestAlignment = alignment;
         }
         if (bestDirection == null) return false;
-        supportBlockPosition = target.offset(bestDirection);
+        supportBlockPosition = target.relative(bestDirection);
         targetHitPosition = Vec3.add(target, 0.5 + bestDirection.getStepX() * 0.3, 0.35, 0.5 + bestDirection.getStepZ() * 0.3);
         return true;
     }
@@ -285,10 +285,10 @@ public class XBow extends Module {
     private boolean findFirePositionAlongShot(BlockPos target, Vec3 eye, double reachSquared) {
         Vec3 delta = targetHitPosition.subtract(eye);
         double distance = delta.length();
-        Vec3 direction = delta.multiply(1.0 / distance);
+        Vec3 direction = delta.scale(1.0 / distance);
         Set<BlockPos> visited = new HashSet<>();
         for (double along = distance; along > 0.0; along -= SEARCH_STEP) {
-            BlockPos candidate = BlockPos.ofFloored(eye.add(direction.multiply(along)));
+            BlockPos candidate = BlockPos.ofFloored(eye.add(direction.scale(along)));
             if (tryFirePosition(candidate, target, eye, reachSquared, visited)
                     || tryFirePosition(candidate.below(), target, eye, reachSquared, visited)) return true;
         }
@@ -374,7 +374,7 @@ public class XBow extends Module {
         Vec3 start = client.player.getEyePosition(1.0F).subtract(0.0, 0.1, 0.0);
         Rotation rotation = rotations().effectiveRotation();
         Vec3 direction = Vec3.directionFromRotation(rotation.pitch(), rotation.yaw());
-        Vec3 end = start.add(direction.multiply(client.player.blockInteractionRange() + 2.0));
+        Vec3 end = start.add(direction.scale(client.player.blockInteractionRange() + 2.0));
         if (place.isSelected(placeOption2)) {
             AABB fireBounds = new AABB(supportBlockPosition).inflate(FIRE_MARGIN);
             if (!fireBounds.contains(start) && fireBounds.clip(start, end).isEmpty()) return false;

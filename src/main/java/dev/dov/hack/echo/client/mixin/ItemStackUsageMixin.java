@@ -20,7 +20,7 @@ public abstract class ItemStackUsageMixin {
         if (EchoClient.eventsDisabled) {
             return;
         }
-        if (EchoClient.ModuleManager != null && world.isClient() && user == Minecraft.getInstance().player) {
+        if (EchoClient.ModuleManager != null && world.isClientSide() && user == Minecraft.getInstance().player) {
             ItemStack stack = (ItemStack) (Object) this;
             if (stack.has(DataComponents.KINETIC_WEAPON)) {
                 new ItemUsageTickEvent(user, stack, remainingUseTicks, AttackQueries.findKineticWeaponTargets(user, stack, remainingUseTicks)).post();

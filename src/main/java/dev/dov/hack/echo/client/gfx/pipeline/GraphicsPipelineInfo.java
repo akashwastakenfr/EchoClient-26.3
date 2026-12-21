@@ -1,10 +1,7 @@
-package dev.dov.hack.echo.client.gfx.pipeline;
-
-import com.mojang.renderpearl.api.textures.TextureFormat;
-import dev.dov.hack.echo.client.gfx.device.RenderDevice;
+package dev.dov.hack.echo.client.gfx.pipeline;import dev.dov.hack.echo.client.gfx.device.RenderDevice;
 import dev.jadyen.hack.echo.natives.NativeModule;
 import dev.dov.hack.echo.client.gfx.shader.wgsl.WgslParser;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
 import dev.dov.hack.echo.client.gfx.vertex.VertexFormat.VertexAttribute;
 import dev.dov.hack.echo.client.gfx.vertex.VertexFormat;
 import dev.dov.hack.echo.client.gfx.vertex.VertexFormat.VertexStepMode;
@@ -21,8 +18,8 @@ public final class GraphicsPipelineInfo {
     public boolean depthWriteEnabled = true;
     public boolean blendEnabled = true;
     public float lineWidth = 1.0f;
-    public TextureFormat colorFormat = TextureFormat.BGRA8Unorm;
-    public TextureFormat depthFormat;
+    public GpuFormat colorFormat = GpuFormat.BGRA8Unorm;
+    public GpuFormat depthFormat;
     public PrimitiveTopology topology = PrimitiveTopology.TRIANGLE_STRIP;
     public DepthCompare depthCompare;
     public BlendMode blendMode = BlendMode.SRC_ALPHA;

@@ -78,7 +78,7 @@ public class AutoTool extends Module {
         }
         float speed = stack.getDestroySpeed(client.level.getBlockState(position));
         if (speed > 1.0f) {
-            var efficiency = client.level.registryAccess().getOptionalEntry(Enchantments.EFFICIENCY);
+            var efficiency = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.EFFICIENCY);
             if (efficiency.isPresent()) {
                 int level = EnchantmentHelper.getLevel(efficiency.get(), stack);
                 if (level > 0) {

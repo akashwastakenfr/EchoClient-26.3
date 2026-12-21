@@ -246,7 +246,7 @@ public class PearlCatch extends Module {
     public void afterMouseMovement(MouseMovementEvent.Post event) {
         if (isOutsideWorld() || !usesVisibleAim() || !needsCatchPlan() || activePlan == null) return;
         Vec3 target = client.player.getEyePosition().add(
-                LaunchTrajectoryMath.direction(activePlan.yaw(), activePlan.pitch()).multiply(AIM_DISTANCE));
+                LaunchTrajectoryMath.direction(activePlan.yaw(), activePlan.pitch()).scale(AIM_DISTANCE));
         boolean immediate = !retryPending && scheduledCatchTick - pearlThrowTick <= 1
                 && scheduledCatchTick - client.player.tickCount <= 1;
         RotationSettings settings = immediate
@@ -327,7 +327,7 @@ public class PearlCatch extends Module {
         }
         Vec3 launchPosition = new Vec3(origin.x, origin.y + client.player.getEyeHeight()
                 - LAUNCH_HEIGHT_OFFSET, origin.z);
-        trajectory = new ProjectileState(launchPosition, LaunchTrajectoryMath.direction(rotation.yaw(), rotation.pitch()).multiply(1.5).add(velocity), false);
+        trajectory = new ProjectileState(launchPosition, LaunchTrajectoryMath.direction(rotation.yaw(), rotation.pitch()).scale(1.5).add(velocity), false);
         pearlFlightTicks = LaunchTrajectorySearch.flightTicks(trajectory);
         pearlThrowTick = client.player.tickCount;
         scheduledCatchTick = pearlThrowTick + catchDelayTicks;
@@ -578,7 +578,7 @@ public class PearlCatch extends Module {
         Vec3 velocity = sequenceVelocity();
         Rotation rotation = rotations().effectiveRotation();
         Vec3 launchPosition = new Vec3(origin.x, origin.y + client.player.getEyeHeight() - LAUNCH_HEIGHT_OFFSET, origin.z);
-        ProjectileState launched = new ProjectileState(launchPosition, LaunchTrajectoryMath.direction(rotation.yaw(), rotation.pitch()).multiply(1.5).add(velocity), false);
+        ProjectileState launched = new ProjectileState(launchPosition, LaunchTrajectoryMath.direction(rotation.yaw(), rotation.pitch()).scale(1.5).add(velocity), false);
         int flightTicks = LaunchTrajectorySearch.flightTicks(launched);
         Vec3 eye = new Vec3(origin.x, origin.y + client.player.getEyeHeight(), origin.z);
         double hitFraction = LaunchTrajectorySearch.hitFraction(launched, eye, velocity, 0, rotation.yaw(), rotation.pitch(), flightTicks - 1);

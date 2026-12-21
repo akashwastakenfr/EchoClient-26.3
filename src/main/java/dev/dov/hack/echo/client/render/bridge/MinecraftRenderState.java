@@ -43,7 +43,7 @@ public final class MinecraftRenderState {
     }
 
     public static Overlay getOverlay() {
-        return Minecraft.getInstance().getOverlay();
+        return null; // 26.3 removed Minecraft.getOverlay()
     }
 
     public static boolean isHudHidden() {
@@ -59,11 +59,11 @@ public final class MinecraftRenderState {
     }
 
     public static Camera getCamera(Minecraft client) {
-        return client.gameRenderer.getMainCamera();
+        return client.gameRenderer.mainCamera();
     }
 
     public static boolean isConnectedToLocalServer(Minecraft client) {
-        return client.isSingleplayer();
+        return client.hasSingleplayerServer();
     }
 
     public static void reloadWorldRenderer(Minecraft client) {
@@ -71,7 +71,7 @@ public final class MinecraftRenderState {
         if (!alternate && client.level == null) {
             return;
         }
-        client.levelRenderer.allChanged();
+        client.levelRenderer.resetLevelRenderData();
     }
 
     public static void setRenderControlFlag(boolean value) {

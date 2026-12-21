@@ -26,7 +26,7 @@ public abstract class PacketByteBufMixin {
 
         FriendlyByteBuf buffer = (FriendlyByteBuf) (Object) this;
         buffer.writeBlockPos(block);
-        buffer.writeEnumConstant(side);
+        buffer.writeEnum(side);
         buffer.writeFloat(hitX);
         buffer.writeFloat(hitY);
         buffer.writeFloat(hitZ);

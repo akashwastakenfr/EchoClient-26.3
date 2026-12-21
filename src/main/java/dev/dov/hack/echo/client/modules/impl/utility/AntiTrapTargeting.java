@@ -85,7 +85,7 @@ public final class AntiTrapTargeting {
         double blockReach = player.blockInteractionRange();
         double entityReach = player.entityInteractionRange();
         double reach = Math.max(blockReach, entityReach);
-        Vec3 end = eye.add(look.multiply(reach));
+        Vec3 end = eye.add(look.scale(reach));
         BlockHitResult blockHit = raycastPastBlockedBlocks(client.level, eye, end, player, blockedBlocks);
         double maximumDistanceSquared = reach * reach;
         double entityRayLength = reach;
@@ -93,8 +93,8 @@ public final class AntiTrapTargeting {
             maximumDistanceSquared = eye.distanceToSqr(blockHit.getLocation());
             entityRayLength = Math.sqrt(maximumDistanceSquared);
         }
-        Vec3 entityRayEnd = eye.add(look.multiply(entityRayLength));
-        AABB searchBox = player.getBoundingBox().stretch(look.multiply(entityRayLength)).expand(1.0, 1.0, 1.0);
+        Vec3 entityRayEnd = eye.add(look.scale(entityRayLength));
+        AABB searchBox = player.getBoundingBox().stretch(look.scale(entityRayLength)).expand(1.0, 1.0, 1.0);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, eye, entityRayEnd, searchBox, entity -> EntitySelector.CAN_BE_PICKED.test(entity) && !blockedTypes.test(entity.getType()), maximumDistanceSquared);
         if (entityHit != null && entityHit.getLocation().distanceToSqr(eye) < maximumDistanceSquared) {
             return limitToReach(entityHit, eye, entityReach);
@@ -127,7 +127,7 @@ public final class AntiTrapTargeting {
         if (direction.lengthSqr() == 0.0) {
             return hit;
         }
-        return hit.add(direction.normalize().multiply(0.001));
+        return hit.add(direction.normalize().scale(0.001));
     }
 
     

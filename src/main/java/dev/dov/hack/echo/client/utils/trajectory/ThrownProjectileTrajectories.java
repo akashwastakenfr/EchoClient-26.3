@@ -23,7 +23,7 @@ public final class ThrownProjectileTrajectories {
             return Collections.emptyList();
         }
         Vec3 position = new Vec3(player.getX(), player.getEyeY() - EYE_ORIGIN_OFFSET, player.getZ());
-        Vec3 velocity = launchDirection(player, PITCH_OFFSET).multiply(LAUNCH_SPEED)
+        Vec3 velocity = launchDirection(player, PITCH_OFFSET).scale(LAUNCH_SPEED)
                 .add(inheritedMovement(player));
         ThrownProjectileSimulation simulation = new ThrownProjectileSimulation(position, velocity, player);
         return TrajectorySteps.collect(MAX_STEPS, simulation::getPosition, simulation::isStopped, simulation::step);

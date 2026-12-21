@@ -29,7 +29,8 @@
         "getOtherEntities": "getEntities",
         "getTopY(Types,int,int)": "getHeight",
         "getTopY(Heightmap.Types,int,int)": "getHeight",
-        "getTopY": "getHeight"
+        "getTopY": "getHeight",
+        "getTime": "getOverworldClockTime"
       }
     },
     "net.minecraft.client.multiplayer.ClientLevel": {
@@ -318,11 +319,31 @@
     },
     "net.minecraft.world.item.ItemStack": {
       "m": {}
+    },
+    "com.mojang.blaze3d.textures.TextureFormat": {
+      "f": {
+        "RED8": "R8_UNORM",
+        "RGBA8": "RGBA8_UNORM",
+        "RGBA8Unorm": "RGBA8_UNORM",
+        "BGRA8Unorm": "RGBA8_UNORM",
+        "DEPTH32": "D32_FLOAT",
+        "Depth24UnormStencil8": "D24_UNORM_S8_UINT",
+        "Depth24UnormX8": "D24_UNORM",
+        "Depth32Float": "D32_FLOAT",
+        "Depth32FloatStencil8": "D32_FLOAT_S8_UINT",
+        "RGBA16Uint": "RGBA16_UINT",
+        "RGBA32Float": "RGBA32_FLOAT"
+      }
     }
   },
   "classes": {
     "net.minecraft.resources.ResourceLocation": "net.minecraft.resources.Identifier",
     "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
-    "com.mojang.blaze3d.textures.TextureFormat": "com.mojang.renderpearl.api.textures.TextureFormat"
+    "com.mojang.blaze3d.textures.TextureFormat": "com.mojang.renderpearl.api.GpuFormat",
+    "com.mojang.blaze3d.vertex.VertexFormat": "com.mojang.renderpearl.api.vertex.VertexFormat",
+    "com.mojang.blaze3d.systems.GpuDevice": "com.mojang.renderpearl.api.device.GpuDevice",
+    "net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer": "net.minecraft.client.renderer.ProjectionMatrixBuffer",
+    "com.mojang.blaze3d.textures.GpuTexture": "com.mojang.renderpearl.api.textures.GpuTexture",
+    "net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$PositionAndOnGround": "net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos"
   }
 }

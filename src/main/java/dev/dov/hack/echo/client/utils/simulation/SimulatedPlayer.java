@@ -97,7 +97,7 @@ public class SimulatedPlayer extends SimulationPlayerBase {
         } else if (isInLava() && (!onGround() || fluidHeight > swimHeight)) {
             jumpInLiquid(FluidTags.LAVA);
         } else if ((onGround() || touchingWater && fluidHeight <= swimHeight) && jumpCooldown == 0) {
-            jumpFromGroundFromGround();
+            jumpFromGround();
             jumpCooldown = 10;
         }
     }

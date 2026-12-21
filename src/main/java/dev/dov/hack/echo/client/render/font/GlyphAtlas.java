@@ -1,7 +1,4 @@
-package dev.dov.hack.echo.client.render.font;
-
-import com.mojang.renderpearl.api.textures.TextureFormat;
-import dev.dov.hack.echo.client.gfx.util.ClientResources;
+package dev.dov.hack.echo.client.render.font;import dev.dov.hack.echo.client.gfx.util.ClientResources;
 import dev.dov.hack.echo.client.utils.IntLists;
 import dev.dov.hack.echo.client.render.NativeMemoryWrites;
 import dev.dov.hack.echo.client.gfx.buffer.Buffer;
@@ -9,7 +6,7 @@ import dev.dov.hack.echo.client.gfx.buffer.BufferInfo;
 import dev.dov.hack.echo.client.gfx.command.TransferPass;
 import dev.dov.hack.echo.client.gfx.device.RenderDevice;
 import dev.dov.hack.echo.client.gfx.texture.Texture;
-import dev.dov.hack.echo.client.gfx.texture.TextureInfo.TextureFormat;
+import dev.dov.hack.echo.client.gfx.texture.TextureInfo.GpuFormat;
 import dev.dov.hack.echo.client.gfx.texture.TextureInfo;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.nio.ByteBuffer;
@@ -123,11 +120,11 @@ public class GlyphAtlas {
         int bandRows = GlyphAtlasRows.rowsFor(bands.size());
         int indexRows = GlyphAtlasRows.rowsFor(bandIndices.size());
         curvesTexture = device.createTexture(TextureInfo.builder().width(WIDTH).height(curveRows)
-                .format(TextureFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
+                .format(GpuFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
         bandTableTexture = device.createTexture(TextureInfo.builder().width(WIDTH).height(bandRows)
-                .format(TextureFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
+                .format(GpuFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
         bandIndicesTexture = device.createTexture(TextureInfo.builder().width(WIDTH).height(indexRows)
-                .format(TextureFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
+                .format(GpuFormat.RGBA32Float).usage(SAMPLED_TRANSFER_DESTINATION_USAGE).build());
         Buffer curveUpload = curveUpload(device, curveRows);
         Buffer bandUpload = bandUpload(device, bandRows);
         Buffer indexUpload = indexUpload(device, indexRows);
