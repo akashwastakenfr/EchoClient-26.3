@@ -96,13 +96,13 @@ public final class Piercing extends Module {
     }
 
     private double attackRayLength(LocalPlayer player) {
-        double attackReach = player.entityInteractionRange().getEffectiveMaxRange(player);
+        double attackReach = player.entityInteractionRange();
         return Math.max(attackReach, player.blockInteractionRange());
     }
 
     private double maximumAttackDistanceSquared(PiercingRay ray) {
         LocalPlayer player = ray.player();
-        double reach = player.entityInteractionRange().getEffectiveMaxRange(player);
+        double reach = player.entityInteractionRange();
         double maximum = reach * reach;
         if (blocks.getValue()) {
             return maximum;

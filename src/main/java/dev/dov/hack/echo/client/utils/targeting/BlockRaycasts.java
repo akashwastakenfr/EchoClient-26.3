@@ -30,7 +30,7 @@ public final class BlockRaycasts implements MinecraftAccess {
         if (CLIENT.player == null || CLIENT.level == null) {
             return null;
         }
-        Vec3 end = origin.add(CLIENT.player.getRotationVector(pitch, yaw)
+        Vec3 end = origin.add(CLIENT.net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw)
                 .multiply(CLIENT.player.blockInteractionRange()));
         return CLIENT.level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CLIENT.player));
     }
@@ -65,7 +65,7 @@ public final class BlockRaycasts implements MinecraftAccess {
             return false;
         }
         Vec3 origin = CLIENT.player.getEyePosition(1.0F);
-        Vec3 direction = CLIENT.player.getRotationVector(pitch, yaw);
+        Vec3 direction = CLIENT.net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw);
         Vec3 end = origin.add(direction.multiply(CLIENT.player.blockInteractionRange()));
         return new AABB(position).inflate(1.0E-4).clip(origin, end).isPresent();
     }

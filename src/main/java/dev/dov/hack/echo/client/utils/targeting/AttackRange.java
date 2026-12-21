@@ -25,10 +25,11 @@ public final class AttackRange {
         if (player == null || point == null) {
             return false;
         }
-        return player.entityInteractionRange().isWithinRange(player, point);
+        double range = player.entityInteractionRange();
+        return player.distanceToSqr(point) <= range * range;
     }
 
     public static double getEffectiveMaxRange(Player player) {
-        return player.entityInteractionRange().getEffectiveMaxRange(player);
+        return player.entityInteractionRange();
     }
 }

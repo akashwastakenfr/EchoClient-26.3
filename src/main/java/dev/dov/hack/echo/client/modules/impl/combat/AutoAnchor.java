@@ -821,7 +821,7 @@ public class AutoAnchor extends Module {
         float pitch = effectivePitch();
         if (!canPlaceLegit.getValue()) {
             Vec3 eye = client.player.getEyePosition(1.0f);
-            Vec3 end = eye.add(client.player.getRotationVector(pitch, yaw).multiply(client.player.blockInteractionRange() + 1.0));
+            Vec3 end = eye.add(net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw).multiply(client.player.blockInteractionRange() + 1.0));
             return Shapes.block().clip(eye, end, position);
         }
         BlockHitResult hit = BlockRaycasts.raycast(yaw, pitch);

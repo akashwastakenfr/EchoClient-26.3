@@ -68,10 +68,10 @@ public final class MinecraftItemAtlasSurface {
         RenderSystem.setProjectionMatrix(projection.set(SIZE, SIZE), ProjectionType.ORTHOGRAPHIC);
         RenderSystem.enableScissorForRenderTypeDraws(x, SIZE - bottom, tileSize, tileSize);
         Minecraft client = Minecraft.getInstance();
-        client.gameRenderer.getLighting().setShaderLights(
+        client.gameRenderer.getLighting().setupFor(
                 state.usesBlockLight() ? Lighting.Type.ITEMS_3D : Lighting.Type.ITEMS_FLAT);
         state.render(matrices, client.gameRenderer.getSubmitNodeStorage(), 15728880, OverlayTexture.NO_OVERLAY, 0);
-        client.gameRenderer.getFeatureRenderDispatcher().render();
+        client.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
         client.gameRenderer.renderBuffers().bufferSource().draw();
         RenderSystem.disableScissorForRenderTypeDraws();
         RenderSystem.outputColorTextureOverride = null;

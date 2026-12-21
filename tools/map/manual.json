@@ -81,7 +81,9 @@
         "getZ()": "z",
         "lengthSquared()": "lengthSqr",
         "horizontalLengthSquared()": "horizontalDistanceSqr",
-        "ofCenter": "atCenterOf"
+        "ofCenter": "atCenterOf",
+        "multiply(double)": "scale",
+        "multiply(float)": "scale"
       }
     },
     "net.minecraft.client.Camera": {
@@ -280,7 +282,8 @@
         "getSquaredDistance(Vec3)": "distToCenterSqr",
         "getSquaredDistance(Position)": "distToCenterSqr",
         "getSquaredDistance(Vec3i)": "distSqr",
-        "getSquaredDistance(BlockPos)": "distSqr"
+        "getSquaredDistance(BlockPos)": "distSqr",
+        "offset(Direction)": "relative"
       }
     },
     "net.minecraft.world.attribute.EnvironmentAttributes": {
@@ -304,6 +307,17 @@
         "getXRot": "xRot",
         "getHand": "hand"
       }
+    },
+    "net.minecraft.client.gui.components.ChatComponent": {
+      "m": {
+        "addMessage": "addClientSystemMessage"
+      }
+    },
+    "net.minecraft.client.renderer.texture.TextureAtlas": {
+      "m": {}
+    },
+    "net.minecraft.world.item.ItemStack": {
+      "m": {}
     }
   },
   "classes": {

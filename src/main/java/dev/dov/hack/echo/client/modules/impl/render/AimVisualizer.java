@@ -38,7 +38,7 @@ public class AimVisualizer extends Module {
     }
 
     private Vec3 findEndpoint(Vec3 origin, float pitch, float yaw, AttackRange range) {
-        Vec3 direction = client.player.getRotationVector(pitch, yaw);
+        Vec3 direction = net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw);
         float hitboxMargin = range.hitboxMargin();
         Vec3 minimum = origin.add(direction.multiply(range.effectiveMinRange(client.player)));
         Vec3 maximum = origin.add(direction.multiply(range.effectiveMaxRange(client.player)

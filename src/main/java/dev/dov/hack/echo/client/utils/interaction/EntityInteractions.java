@@ -147,7 +147,7 @@ public final class EntityInteractions implements MinecraftAccess {
         float yaw = CLIENT.player.getViewYRot(tickProgress);
         float pitch = CLIENT.player.getViewXRot(tickProgress);
         Vec3 start = CLIENT.player.getEyePosition(tickProgress);
-        Vec3 direction = CLIENT.player.getRotationVector(pitch, yaw);
+        Vec3 direction = CLIENT.net.minecraft.world.phys.Vec3.directionFromRotation(pitch, yaw);
         double reach = CLIENT.player.entityInteractionRange();
         Vec3 end = start.add(direction.multiply(reach));
         AABB searchBounds = CLIENT.player.getBoundingBox().stretch(direction.multiply(reach)).expand(1.0);

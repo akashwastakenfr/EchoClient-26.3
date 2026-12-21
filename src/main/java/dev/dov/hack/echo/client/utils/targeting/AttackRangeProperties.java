@@ -15,13 +15,14 @@ public final class AttackRangeProperties {
     }
 
     public static double getEffectiveMaxRange(Player player) {
-        return player.entityInteractionRange().getEffectiveMaxRange(player);
+        return player.entityInteractionRange();
     }
 
     public static boolean isWithinRange(Player player, Vec3 point) {
         if (player == null || point == null) {
             return false;
         }
-        return player.entityInteractionRange().isWithinRange(player, point);
+        double range = player.entityInteractionRange();
+        return player.distanceToSqr(point) <= range * range;
     }
 }
