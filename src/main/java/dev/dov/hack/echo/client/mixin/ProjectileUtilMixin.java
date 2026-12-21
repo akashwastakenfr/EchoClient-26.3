@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(ProjectileUtil.class)
 public class ProjectileUtilMixin {
-    @Redirect(method = "getHitResultOnViewVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
+    @Redirect(method = "getHitResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
     private static AABB redirectRaycastAtGetBoundingBox(Entity entity) {
         AABB targetingBox = entity.getBoundingBox().inflate(entity.getPickRadius());
         if (EchoClient.eventsDisabled) {

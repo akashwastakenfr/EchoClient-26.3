@@ -27,7 +27,7 @@ public class SkyRenderingStarsMixin {
     }
 
     @Inject(method = "renderSkyDisc", at = @At("HEAD"), cancellable = true)
-    private void replaceTopSky(int color, CallbackInfo callback) {
+    private void replaceTopSky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc color, CallbackInfo callback) {
         if (echo$hasCustomSky() && FullscreenEffects.renderCustomSky()) {
             callback.cancel();
         }
