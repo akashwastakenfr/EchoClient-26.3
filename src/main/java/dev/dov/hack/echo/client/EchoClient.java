@@ -7,6 +7,7 @@ import dev.dov.hack.echo.client.event.EventBus;
 import dev.dov.hack.echo.client.event.Subscribe;
 import dev.dov.hack.echo.client.event.lifecycle.FrameStartEvent;
 import dev.dov.hack.echo.client.modules.ModuleManager;
+import dev.dov.hack.echo.client.modules.Module;
 import dev.dov.hack.echo.client.friends.FriendManager;
 import dev.dov.hack.echo.client.handlers.HandlerManager;
 import dev.dov.hack.echo.client.hud.HudRenderer;
@@ -26,6 +27,7 @@ import dev.dov.hack.echo.client.gfx.opengl.OpenGlDevice;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.resources.Identifier;
@@ -75,8 +77,8 @@ public class EchoClient implements ModInitializer, SimpleSynchronousResourceRelo
     
     @Subscribe
     public void onFrameStart(FrameStartEvent event) {
-        if (Module.client == null) {
-            Module.client = Minecraft.getInstance();
+        if (Module.peekClient() == null) {
+            Module.updateClientInstance(Minecraft.getInstance());
         }
         initializeReferencedClass(RenderDevice.class);
         if (renderDevice != null) {

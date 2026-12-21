@@ -14,6 +14,14 @@ import net.minecraft.client.Minecraft;
 public class Module implements MinecraftAccess {
     protected static volatile Minecraft client = null;
 
+    public static void updateClientInstance(Minecraft instance) {
+        client = instance;
+    }
+
+    public static Minecraft peekClient() {
+        return client;
+    }
+
     public List<Setting> settings;
     private boolean enabled;
     private InputKey key;
