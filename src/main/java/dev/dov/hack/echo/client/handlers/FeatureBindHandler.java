@@ -16,6 +16,7 @@ public class FeatureBindHandler extends ClientHandler {
 
     @Subscribe
     public void onKeyboard(KeyboardEvent event) {
+        EchoClient.LOGGER.info("[ECHOTRACE] keyboard action={} key={}", event.getAction(), event.getKey());
         if (EchoClient.ModuleManager == null) {
             return;
         }

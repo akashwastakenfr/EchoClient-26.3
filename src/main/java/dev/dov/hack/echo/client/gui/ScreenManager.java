@@ -18,6 +18,7 @@ public class ScreenManager implements MinecraftAccess {
 
     
     public void open() {
+        EchoClient.LOGGER.info("[ECHOTRACE] screenManager.open()");
         if (EchoClient.eventsDisabled) {
             return;
         }

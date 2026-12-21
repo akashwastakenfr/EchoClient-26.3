@@ -57,6 +57,7 @@ public class ClickGui extends Module {
     
     @Override
     public void onEnable() {
+        EchoClient.LOGGER.info("[ECHOTRACE] ClickGui.onEnable");
         try {
             try {
                 initializeScreenManagerType();

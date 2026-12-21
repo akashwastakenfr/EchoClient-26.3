@@ -700,6 +700,7 @@ public final class DashboardController {
     
     @Subscribe
     public void onHudRender(HudRenderEvent event) {
+        EchoClient.LOGGER.info("[ECHOTRACE] onHudRender screen={}", MinecraftRenderState.getScreen());
         if (!(MinecraftRenderState.getScreen() instanceof DashboardScreen)) return;
         UiRenderer renderer = event.getRenderer();
         refreshData();

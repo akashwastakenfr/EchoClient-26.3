@@ -98,6 +98,9 @@ public class EchoClient implements ModInitializer, SimpleSynchronousResourceRelo
         if (renderDevice == null) {
             return false;
         }
+        if (commandEncoder == null) {
+            commandEncoder = renderDevice.commandEncoder();
+        }
         if (uiRenderer == null) {
             uiRenderer = new UiRenderer(renderDevice);
             worldRenderer = new WorldRenderContext(renderDevice);
